@@ -1,0 +1,40 @@
+from django.db import models
+from django.contrib.auth.models import User
+from django.core.validators import FileExtensionValidator
+
+
+class Folder(models.Model):
+    name = models.CharField(max_length=255)
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name='folders')
+    parent = models.ForeignKey(
+        'self',
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name='subfolders',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.name
+
+
+class AudioFile(models.Model):
+    STATUS_CHOICES = [
+        ('incelenecek', 'İncelenecek'),
+        ('revize', 'Revize Bekliyor'),
+        ('tamamlandi', 'Tamamlandı'),
+    ]
+
+    title = models.CharField(max_length=255)
+    file = models.FileField(
+        upload_to='sfx_library/',
+        validators=[FileExtensionValidator(allowed_extensions=['wav', 'mp3'])],
+    )
+    folder = models.ForeignKey(Folder, on_delete=models.CASCADE, related_name='files')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='incelenecek')
+    duration = models.FloatField(null=True, blank=True)
+    uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return self.title

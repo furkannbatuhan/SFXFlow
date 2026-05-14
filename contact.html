@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>İletişim — SFXFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#d4af37',
+              dark: '#111111',
+              darker: '#0a0a0a',
+              light: '#f4f4f4',
+              gray: '#888888',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style data-purpose="custom-styles">
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Montserrat:wght@400;700&display=swap");
+    body {
+      background-color: #0a0a0a;
+      color: #f4f4f4;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-gold selection:text-black">
+
+  <!-- BEGIN: MainHeader -->
+  <header class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/10 transition-all duration-300 py-4">
+    <div class="container mx-auto px-6 lg:px-12 flex justify-between items-center">
+      <!-- Logo -->
+      <a class="flex items-center gap-2 group" href="index.html">
+        <div class="flex items-end gap-0.5 h-6 opacity-90 group-hover:opacity-100 transition-opacity">
+          <div class="w-1 bg-brand-gold h-2 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+          <div class="w-1 bg-brand-gold h-4 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+          <div class="w-1 bg-brand-gold h-6 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+          <div class="w-1 bg-brand-gold h-3 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+          <div class="w-1 bg-brand-gold h-5 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
+        </div>
+        <span class="font-display font-bold text-2xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
+      </a>
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-8">
+        <a class="text-sm font-semibold tracking-widest uppercase text-brand-gold" href="contact.html">İletişim</a>
+      </nav>
+      <!-- Auth Buttons -->
+      <div class="hidden md:flex items-center gap-4">
+        <a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="login.html">
+          Giriş Yap
+        </a>
+        <a class="px-6 py-2.5 border-2 border-brand-gold text-brand-gold text-sm font-bold tracking-wider uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="register.html">
+          Kayıt Ol
+        </a>
+      </div>
+    </div>
+  </header>
+  <!-- END: MainHeader -->
+
+  <!-- BEGIN: Page Hero -->
+  <section class="pt-32 pb-16 bg-brand-darker text-center">
+    <div class="container mx-auto px-6">
+      <h1 class="font-display font-bold text-4xl tracking-widest uppercase text-white">İletişime Geç</h1>
+      <div class="w-24 h-px bg-brand-gold mx-auto mt-4"></div>
+      <p class="text-brand-gray text-sm tracking-wider mt-3">Sorularınız için buradayız.</p>
+    </div>
+  </section>
+  <!-- END: Page Hero -->
+
+  <!-- BEGIN: 2-Column Contact Section -->
+  <section class="py-24 bg-brand-dark">
+    <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+
+      <!-- Left Column: Contact Info -->
+      <div>
+        <h2 class="font-display font-bold text-xl tracking-widest uppercase text-white mb-4">Bize Ulaşın</h2>
+        <div class="w-12 h-px bg-brand-gold mb-8"></div>
+        <p class="text-brand-gray text-sm leading-relaxed mb-10">
+          Projeleriniz, iş birlikleri veya destek talepleriniz için aşağıdaki kanallardan bize yazabilirsiniz.
+        </p>
+
+        <!-- Email Card -->
+        <div class="flex items-center gap-4 bg-[#0a0a0a] border border-white/10 p-5">
+          <div class="flex-shrink-0">
+            <svg class="w-8 h-8 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+            </svg>
+          </div>
+          <div>
+            <p class="text-xs text-brand-gray uppercase tracking-widest mb-1">E-posta</p>
+            <a href="mailto:destek@sfxflow.com" class="text-white font-bold tracking-wide text-sm hover:text-brand-gold transition-colors">
+              destek@sfxflow.com
+            </a>
+          </div>
+        </div>
+
+        <p class="text-brand-gray/60 text-xs mt-4 italic">En geç 24 saat içinde yanıt veririz.</p>
+      </div>
+
+      <!-- Right Column: Contact Form -->
+      <div>
+        <h2 class="font-display font-bold text-xl tracking-widest uppercase text-white mb-4">Mesaj Gönder</h2>
+        <div class="w-12 h-px bg-brand-gold mb-8"></div>
+
+        <form action="#" method="post" class="space-y-5">
+
+          <!-- Ad Soyad -->
+          <div>
+            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="fullname">
+              Ad Soyad
+            </label>
+            <input
+              id="fullname"
+              type="text"
+              name="fullname"
+              placeholder="Adınız Soyadınız"
+              required
+              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50"
+            />
+          </div>
+
+          <!-- E-posta -->
+          <div>
+            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="email">
+              E-posta Adresi
+            </label>
+            <input
+              id="email"
+              type="email"
+              name="email"
+              placeholder="ornek@mail.com"
+              required
+              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50"
+            />
+          </div>
+
+          <!-- Konu -->
+          <div>
+            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="subject">
+              Konu
+            </label>
+            <input
+              id="subject"
+              type="text"
+              name="subject"
+              placeholder="Mesajınızın konusu"
+              required
+              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50"
+            />
+          </div>
+
+          <!-- Mesaj -->
+          <div>
+            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="message">
+              Mesaj
+            </label>
+            <textarea
+              id="message"
+              name="message"
+              rows="5"
+              placeholder="Mesajınızı buraya yazın..."
+              required
+              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50 resize-none"
+            ></textarea>
+          </div>
+
+          <!-- Submit -->
+          <button
+            type="submit"
+            class="w-full bg-brand-gold text-black font-bold tracking-widest uppercase py-3.5 hover:bg-white transition-colors duration-300"
+          >
+            Mesaj Gönder
+          </button>
+
+        </form>
+      </div>
+
+    </div>
+  </section>
+  <!-- END: 2-Column Contact Section -->
+
+  <!-- BEGIN: Footer -->
+  <footer class="bg-black pt-20 pb-10 border-t border-white/10">
+    <div class="container mx-auto px-6 text-center">
+      <!-- Footer Logo -->
+      <a class="inline-flex items-center gap-2 group mb-12" href="index.html">
+        <div class="flex items-end gap-1 h-10">
+          <div class="w-1.5 bg-brand-gold h-4 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+          <div class="w-1.5 bg-brand-gold h-8 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+          <div class="w-1.5 bg-brand-gold h-10 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+          <div class="w-1.5 bg-brand-gold h-6 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+          <div class="w-1.5 bg-brand-gold h-9 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
+        </div>
+        <div class="text-left">
+          <div class="font-display font-bold text-2xl tracking-widest text-white uppercase">SFX<span class="text-brand-gold">Flow</span></div>
+          <div class="text-[10px] tracking-[0.3em] text-brand-gray uppercase mt-1">Audio Revision System</div>
+        </div>
+      </a>
+      <!-- Contact Info -->
+      <div class="flex flex-col md:flex-row justify-center items-center gap-8 mb-12 text-sm text-brand-gray font-light tracking-wider">
+        <div class="flex items-center gap-2 hover:text-white transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+          </svg>
+          <span>furkanbatuhankocak@gmail.com</span>
+        </div>
+      </div>
+      <!-- Copyright -->
+      <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-xs text-brand-gray/50 uppercase tracking-widest">
+        <p>© 2026 SFXFlow. Tüm hakları saklıdır.</p>
+        <p class="mt-4 md:mt-0">Designed for Professionals</p>
+      </div>
+    </div>
+  </footer>
+  <!-- END: Footer -->
+
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SFXFlow: Profesyonel Ses Revizyon Sistemi</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#d4af37',
+              dark: '#111111',
+              darker: '#0a0a0a',
+              light: '#f4f4f4',
+              gray: '#888888',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+<style data-purpose="custom-styles">@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Montserrat:wght@400;700&display=swap");
+body {
+    background-color: #0a0a0a;
+    color: #f4f4f4
+    }
+.hero-bg {
+    background-image: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.8)), url(https://lh3.googleusercontent.com/aida-public/AB6AXuDyb32EUUfnBzj0sK6JOycy-S8d9dp2rf6RVuBIQ1yqeirS82E7oWp6C28Ud2NNoIS00qKv-_2ZZNaxMCP-EyICHbitTiU54-V0RMtZocsxCSdYdTWKVrcRd2ZFF9VHJ22WRH7TMd-hVYlmZvaqxFv6TP6_7hL7DmHKdLXaQCdYat-kEiSg_PBZ_RYtcrjiq4fcZ-E0F9wNsYo-nj04ioQpqfCOLDtv48FpCEYekbJU_7MF1DHOK86qpb_zvOt7ZsJBGn8v-X2-1Lsr);
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed
+    }
+.cta-bg {
+    background-image: linear-gradient(rgba(17, 17, 17, 0.9), rgba(17, 17, 17, 0.9)), url(https://lh3.googleusercontent.com/aida-public/AB6AXuAVBbtRFzk62PMDRtYIZ80Fd1AzMLGxtHbIwz1p7nNs88zt7F8fW-z9FuPBeY9XqlPlxHb2hJ_U0g33hJL3elCh-Kv11yyEMn7mNi9r0fL2OVVOUb25uEvzpWPTIQ_ntzl4A3q9VJWvAFOoy8Z4aM4nVULaKOIY2to0agavYeAvHGOUAlS3wlh0SSSNAT_oAOIY6cVdlZEenpKXeJnEK5FaR3OrqFY1mo_uukL6KVupDQvwaSBzm9_aTTVncAKk0ACqOoL0qf3RzjBt);
+    background-size: cover;
+    background-position: center
+    }</style>
+</head>
+<body class="antialiased selection:bg-brand-gold selection:text-black">
+<!-- BEGIN: MainHeader -->
+<header class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/10 transition-all duration-300 py-4">
+<div class="container mx-auto px-6 lg:px-12 flex justify-between items-center">
+<!-- Logo -->
+<a class="flex items-center gap-2 group" href="#">
+<div class="flex items-end gap-0.5 h-6 opacity-90 group-hover:opacity-100 transition-opacity">
+<div class="w-1 bg-brand-gold h-2 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+<div class="w-1 bg-brand-gold h-4 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+<div class="w-1 bg-brand-gold h-6 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+<div class="w-1 bg-brand-gold h-3 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+<div class="w-1 bg-brand-gold h-5 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
+</div>
+<span class="font-display font-bold text-2xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
+</a>
+<!-- Desktop Navigation -->
+<nav class="hidden md:flex items-center gap-8"><a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="#">İletişim</a></nav>
+<!-- Auth Button -->
+<div class="hidden md:block"><div class="flex items-center gap-4">
+<a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="#">
+    Giriş Yap
+  </a>
+<a class="px-6 py-2.5 border-2 border-brand-gold text-brand-gold text-sm font-bold tracking-wider uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="#">
+    Kayıt Ol
+  </a>
+</div></div>
+</div>
+</header>
+<!-- END: MainHeader -->
+<!-- BEGIN: Hero Section -->
+<section class="hero-bg min-h-screen flex items-center justify-center pt-24 relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-b from-transparent to-brand-darker"></div>
+<div class="container mx-auto px-6 relative z-10 text-center">
+<!-- Audio Wave Graphic -->
+<div class="flex justify-center items-end gap-1 mb-8 h-16 opacity-80">
+<div class="w-1.5 bg-brand-gold h-4 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+<div class="w-1.5 bg-brand-gold h-8 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+<div class="w-1.5 bg-brand-gold h-12 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+<div class="w-1.5 bg-brand-gold h-16 animate-[pulse_1.5s_ease-in-out_infinite_alternate_0.1s]"></div>
+<div class="w-1.5 bg-brand-gold h-10 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+<div class="w-1.5 bg-brand-gold h-14 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
+<div class="w-1.5 bg-brand-gold h-6 animate-[pulse_1.3s_ease-in-out_infinite_alternate_0.6s]"></div>
+</div>
+<h1 class="text-5xl md:text-7xl font-display font-bold tracking-tight text-white mb-6 uppercase">
+        SFXFlow
+      </h1>
+<h2 class="text-xl md:text-3xl font-light tracking-widest text-brand-gold mb-8 uppercase">
+        Profesyonel Ses Revizyon Sistemi
+      </h2>
+<p class="max-w-2xl mx-auto text-brand-gray text-lg md:text-xl font-light mb-12">
+        Ses projelerinizde revizyon sürecini hızlandırın. Kanban panosu, zaman etiketli yorumlar ve otomatik audio ducking ile iş akışınızı mükemmelleştirin.
+      </p>
+<a class="inline-block px-10 py-4 bg-brand-gold text-black font-bold tracking-widest uppercase hover:bg-white transition-colors duration-300" href="#">
+        Hemen Başla
+      </a>
+</div>
+</section>
+<!-- END: Hero Section -->
+<!-- BEGIN: Features Section -->
+<section class="py-32 bg-brand-dark">
+<div class="container mx-auto px-6">
+<div class="text-center mb-20">
+<h3 class="text-4xl font-display font-bold text-white tracking-widest uppercase mb-4">Özelliklerimiz</h3>
+<div class="w-24 h-1 bg-brand-gold mx-auto"></div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-12 max-w-5xl mx-auto">
+<!-- Feature 1 -->
+<div class="text-center group">
+<div class="w-24 h-24 mx-auto border-2 border-brand-gold/30 rounded-full flex items-center justify-center mb-6 group-hover:border-brand-gold transition-colors duration-500">
+<svg class="w-10 h-10 text-brand-gold" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg>
+</div>
+<h4 class="text-lg font-bold text-white tracking-widest uppercase mb-3">1. Kanban İş Panosu</h4>
+<p class="text-brand-gray text-sm leading-relaxed">
+            Projelerinizi ve görevlerinizi sürükle-bırak yöntemiyle görselleştirin, süreçleri kolayca takip edin.
+          </p>
+</div>
+<!-- Feature 2 -->
+<div class="text-center group">
+<div class="w-24 h-24 mx-auto border-2 border-brand-gold/30 rounded-full flex items-center justify-center mb-6 group-hover:border-brand-gold transition-colors duration-500">
+<svg class="w-10 h-10 text-brand-gold" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg>
+</div>
+<h4 class="text-lg font-bold text-white tracking-widest uppercase mb-3">2. Zaman Etiketli Yorum</h4>
+<p class="text-brand-gray text-sm leading-relaxed">
+            Ses dosyaları üzerinde tam saniyesine not bırakın, kafa karışıklığını ortadan kaldırın.
+          </p>
+</div>
+<!-- Feature 3 -->
+<div class="text-center group">
+<div class="w-24 h-24 mx-auto border-2 border-brand-gold/30 rounded-full flex items-center justify-center mb-6 group-hover:border-brand-gold transition-colors duration-500">
+<svg class="w-10 h-10 text-brand-gold" fill="none" stroke="currentColor" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg>
+</div>
+<h4 class="text-lg font-bold text-white tracking-widest uppercase mb-3">3. Audio Ducking</h4>
+<p class="text-brand-gray text-sm leading-relaxed">
+            Diyaloglar sırasında arka plan seslerini otomatik kısarak profesyonel mixler oluşturun.
+          </p>
+</div>
+</div>
+</div>
+</section>
+<!-- END: Features Section -->
+<!-- BEGIN: CTA Section -->
+<section class="cta-bg py-32 relative">
+<div class="absolute inset-0 bg-brand-dark/90"></div>
+<div class="container mx-auto px-6 relative z-10 flex justify-center">
+<div class="max-w-4xl w-full flex flex-col md:flex-row bg-brand-darker border border-white/5 relative">
+<!-- Gold Accent Block -->
+<div class="hidden md:block w-32 bg-brand-gold/20 relative">
+<div class="absolute inset-y-0 right-0 w-px bg-brand-gold/50"></div>
+<div class="absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-brand-gold opacity-50"></div>
+</div>
+<div class="flex-1 p-12 md:p-16 flex flex-col items-start justify-center">
+<h2 class="text-3xl md:text-5xl font-display font-bold text-white mb-6 leading-tight">
+            Revizyon Sürecini <br/><span class="text-brand-gold">Hızlandırmaya Hazır Mısın?</span>
+</h2>
+<p class="text-brand-gray mb-10 max-w-lg">
+            Hemen kayıt ol ve profesyonel araçlarımızla iş akışını bir üst seviyeye taşı.
+          </p>
+<a class="px-8 py-3 border-2 border-brand-gold text-brand-gold font-bold tracking-widest uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="#">
+            Ücretsiz Kayıt Ol
+          </a>
+</div>
+</div>
+</div>
+</section>
+<!-- END: CTA Section -->
+<!-- BEGIN: Footer -->
+<footer class="bg-black pt-20 pb-10 border-t border-white/10">
+<div class="container mx-auto px-6 text-center">
+<!-- Footer Logo -->
+<a class="inline-flex items-center gap-2 group mb-12" href="#">
+<div class="flex items-end gap-1 h-10">
+<div class="w-1.5 bg-brand-gold h-4 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+<div class="w-1.5 bg-brand-gold h-8 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+<div class="w-1.5 bg-brand-gold h-10 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+<div class="w-1.5 bg-brand-gold h-6 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+<div class="w-1.5 bg-brand-gold h-9 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
+</div>
+<div class="text-left">
+<div class="font-display font-bold text-2xl tracking-widest text-white uppercase">SFX<span class="text-brand-gold">Flow</span></div>
+<div class="text-[10px] tracking-[0.3em] text-brand-gray uppercase mt-1">Audio Revision System</div>
+</div>
+</a>
+<!-- Contact Info -->
+<div class="flex flex-col md:flex-row justify-center items-center gap-8 mb-12 text-sm text-brand-gray font-light tracking-wider">
+<div class="flex items-center gap-2 hover:text-white transition-colors cursor-pointer">
+<svg class="w-4 h-4" fill="none" stroke="currentColor" viewbox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"></path></svg>
+<span>furkanbatuhankocak@gmail.com</span>
+</div>
+</div>
+<!-- Copyright -->
+<div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-xs text-brand-gray/50 uppercase tracking-widest">
+<p>© 2026 SFXFlow. Tüm hakları saklıdır.</p>
+<p class="mt-4 md:mt-0">Designed for Professionals</p>
+</div>
+</div>
+</footer>
+<!-- END: Footer -->
+</body></html>
