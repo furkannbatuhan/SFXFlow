@@ -46,7 +46,7 @@ body {
 <body class="antialiased selection:bg-brand-gold selection:text-black">
 <!-- BEGIN: MainHeader -->
 <header class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/10 transition-all duration-300 py-4">
-<div class="container mx-auto px-6 lg:px-12 flex justify-between items-center">
+<div class="container mx-auto px-6 lg:px-12 grid grid-cols-3 items-center">
 <!-- Logo -->
 <a class="flex items-center gap-2 group" href="#">
 <div class="flex items-end gap-0.5 h-6 opacity-90 group-hover:opacity-100 transition-opacity">
@@ -59,13 +59,13 @@ body {
 <span class="font-display font-bold text-2xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
 </a>
 <!-- Desktop Navigation -->
-<nav class="hidden md:flex items-center gap-8"><a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="#">İletişim</a></nav>
+<nav class="hidden md:flex justify-center items-center gap-8"><a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="{% url 'accounts:contact' %}">İletişim</a></nav>
 <!-- Auth Button -->
-<div class="hidden md:block"><div class="flex items-center gap-4">
-<a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="#">
+<div class="hidden md:flex justify-end"><div class="flex items-center gap-4">
+<a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="{% url 'accounts:login' %}">
     Giriş Yap
   </a>
-<a class="px-6 py-2.5 border-2 border-brand-gold text-brand-gold text-sm font-bold tracking-wider uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="#">
+<a class="px-6 py-2.5 border-2 border-brand-gold text-brand-gold text-sm font-bold tracking-wider uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="{% url 'accounts:register' %}">
     Kayıt Ol
   </a>
 </div></div>
@@ -95,7 +95,7 @@ body {
 <p class="max-w-2xl mx-auto text-brand-gray text-lg md:text-xl font-light mb-12">
         Ses projelerinizde revizyon sürecini hızlandırın. Kanban panosu, zaman etiketli yorumlar ve otomatik audio ducking ile iş akışınızı mükemmelleştirin.
       </p>
-<a class="inline-block px-10 py-4 bg-brand-gold text-black font-bold tracking-widest uppercase hover:bg-white transition-colors duration-300" href="#">
+<a class="inline-block px-10 py-4 bg-brand-gold text-black font-bold tracking-widest uppercase hover:bg-white transition-colors duration-300" href="{% url 'accounts:register' %}">
         Hemen Başla
       </a>
 </div>
@@ -160,7 +160,7 @@ body {
 <p class="text-brand-gray mb-10 max-w-lg">
             Hemen kayıt ol ve profesyonel araçlarımızla iş akışını bir üst seviyeye taşı.
           </p>
-<a class="px-8 py-3 border-2 border-brand-gold text-brand-gold font-bold tracking-widest uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="#">
+<a class="px-8 py-3 border-2 border-brand-gold text-brand-gold font-bold tracking-widest uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="{% url 'accounts:register' %}">
             Ücretsiz Kayıt Ol
           </a>
 </div>

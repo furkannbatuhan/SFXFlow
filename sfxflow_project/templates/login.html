@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>Kayıt Ol — SFXFlow</title>
+  <title>Giriş Yap — SFXFlow</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -38,9 +38,9 @@
 
   <!-- BEGIN: MainHeader -->
   <header class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/10 transition-all duration-300 py-4">
-    <div class="container mx-auto px-6 lg:px-12 flex justify-between items-center">
+    <div class="container mx-auto px-6 lg:px-12 grid grid-cols-3 items-center">
       <!-- Logo -->
-      <a class="flex items-center gap-2 group" href="index.html">
+      <a class="flex items-center gap-2 group" href="{% url 'home' %}">
         <div class="flex items-end gap-0.5 h-6 opacity-90 group-hover:opacity-100 transition-opacity">
           <div class="w-1 bg-brand-gold h-2 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
           <div class="w-1 bg-brand-gold h-4 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
@@ -51,20 +51,20 @@
         <span class="font-display font-bold text-2xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
       </a>
       <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-8">
-        <a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="contact.html">İletişim</a>
+      <nav class="hidden md:flex justify-center items-center gap-8">
+        <a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="{% url 'accounts:contact' %}">İletişim</a>
       </nav>
       <!-- Auth Button -->
-      <div class="hidden md:block">
-        <a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="login.html">
-          Giriş Yap
+      <div class="hidden md:flex justify-end">
+        <a class="px-6 py-2.5 border-2 border-brand-gold text-brand-gold text-sm font-bold tracking-wider uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="{% url 'accounts:register' %}">
+          Kayıt Ol
         </a>
       </div>
     </div>
   </header>
   <!-- END: MainHeader -->
 
-  <!-- BEGIN: Register Section -->
+  <!-- BEGIN: Login Section -->
   <main class="min-h-screen flex items-center justify-center pt-24 pb-16 bg-brand-darker">
     <div class="w-full max-w-md mx-auto px-4">
       <div class="bg-brand-dark border border-white/10 p-10">
@@ -79,27 +79,13 @@
             <div class="w-1.5 bg-brand-gold h-10 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
           </div>
           <span class="font-display font-bold text-3xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
-          <p class="text-xs tracking-[0.3em] text-brand-gray uppercase mt-2">Yeni Hesap Oluştur</p>
+          <p class="text-xs tracking-[0.3em] text-brand-gray uppercase mt-2">Hesabına Giriş Yap</p>
           <div class="w-16 h-px bg-brand-gold mt-4"></div>
         </div>
 
-        <!-- Register Form -->
+        <!-- Login Form -->
         <form action="#" method="post" class="space-y-5">
-
-          <!-- Ad Soyad -->
-          <div>
-            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="fullname">
-              Ad Soyad
-            </label>
-            <input
-              id="fullname"
-              type="text"
-              name="fullname"
-              placeholder="Adınız Soyadınız"
-              required
-              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50"
-            />
-          </div>
+          {% csrf_token %}
 
           <!-- E-posta -->
           <div>
@@ -131,63 +117,45 @@
             />
           </div>
 
-          <!-- Şifre Tekrar -->
-          <div>
-            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="password2">
-              Şifre Tekrar
+          <!-- Beni Hatırla + Şifremi Unuttum -->
+          <div class="flex items-center justify-between">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" name="remember" class="w-4 h-4 accent-brand-gold bg-[#0a0a0a] border border-white/20 rounded-none"/>
+              <span class="text-xs text-brand-gray uppercase tracking-wider">Beni Hatırla</span>
             </label>
-            <input
-              id="password2"
-              type="password"
-              name="password2"
-              placeholder="••••••••"
-              required
-              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50"
-            />
+            <a href="#" class="text-xs text-brand-gold uppercase tracking-wider hover:text-white transition-colors">
+              Şifremi Unuttum
+            </a>
           </div>
-
-          <!-- Kullanım Koşulları -->
-          <label class="flex items-start gap-3 cursor-pointer mt-1">
-            <input
-              type="checkbox"
-              name="terms"
-              required
-              class="mt-0.5 w-4 h-4 accent-brand-gold bg-[#0a0a0a] border border-white/20 rounded-none flex-shrink-0"
-            />
-            <span class="text-xs text-brand-gray leading-relaxed">
-              <a href="#" class="text-brand-gold hover:text-white transition-colors">Kullanım Koşulları</a>'nı ve
-              <a href="#" class="text-brand-gold hover:text-white transition-colors">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.
-            </span>
-          </label>
 
           <!-- Submit -->
           <button
             type="submit"
             class="w-full bg-brand-gold text-black font-bold tracking-widest uppercase py-3.5 hover:bg-white transition-colors duration-300 mt-2"
           >
-            Kayıt Ol
+            Giriş Yap
           </button>
 
         </form>
 
-        <!-- Login Link -->
+        <!-- Register Link -->
         <p class="text-center text-sm text-brand-gray mt-8">
-          Zaten hesabın var mı?
-          <a href="login.html" class="text-brand-gold font-bold hover:text-white transition-colors ml-1 uppercase tracking-wider text-xs">
-            Giriş Yap
+          Hesabın yok mu?
+          <a href="{% url 'accounts:register' %}" class="text-brand-gold font-bold hover:text-white transition-colors ml-1 uppercase tracking-wider text-xs">
+            Kayıt Ol
           </a>
         </p>
 
       </div>
     </div>
   </main>
-  <!-- END: Register Section -->
+  <!-- END: Login Section -->
 
   <!-- BEGIN: Footer -->
   <footer class="bg-black pt-20 pb-10 border-t border-white/10">
     <div class="container mx-auto px-6 text-center">
       <!-- Footer Logo -->
-      <a class="inline-flex items-center gap-2 group mb-12" href="index.html">
+      <a class="inline-flex items-center gap-2 group mb-12" href="{% url 'home' %}">
         <div class="flex items-end gap-1 h-10">
           <div class="w-1.5 bg-brand-gold h-4 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
           <div class="w-1.5 bg-brand-gold h-8 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>

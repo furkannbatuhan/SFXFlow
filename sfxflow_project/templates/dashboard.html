@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Revizyon Panosu — SFXFlow</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#d4af37',
+              dark: '#111111',
+              darker: '#0a0a0a',
+              light: '#f4f4f4',
+              gray: '#888888',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Montserrat', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Montserrat:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap");
+    body { background-color: #0a0a0a; color: #f4f4f4; }
+    .kanban-card[draggable="true"] { cursor: grab; }
+    .kanban-card[draggable="true"]:active { cursor: grabbing; opacity: 0.75; }
+    .kanban-scroll { min-height: 400px; }
+    .kanban-scroll.drop-empty::after {
+      content: 'Buraya Sürükle';
+      display: block;
+      padding: 150px 0;
+      text-align: center;
+      border: 1px dashed rgba(255,255,255,0.10);
+      border-radius: 2px;
+      font-size: 10px;
+      letter-spacing: 0.20em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.20);
+      pointer-events: none;
+    }
+    .kanban-scroll::-webkit-scrollbar { width: 3px; }
+    .kanban-scroll::-webkit-scrollbar-track { background: transparent; }
+    .kanban-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+    .kanban-scroll::-webkit-scrollbar-thumb:hover { background: #d4af37; }
+    .sidebar-scroll::-webkit-scrollbar { width: 3px; }
+    .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); }
+    .comments-chevron { transition: transform 0.2s ease; }
+  </style>
+</head>
+<body class="antialiased selection:bg-brand-gold selection:text-black">
+
+  <!-- HEADER -->
+  <header class="fixed w-full z-50 bg-black/90 backdrop-blur-md border-b border-white/10 py-4">
+    <div class="container mx-auto px-6 lg:px-12 grid grid-cols-3 items-center">
+      <a class="flex items-center gap-2 group" href="{% url 'home' %}">
+        <div class="flex items-end gap-0.5 h-6 opacity-90 group-hover:opacity-100 transition-opacity">
+          <div class="w-1 bg-brand-gold h-2 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+          <div class="w-1 bg-brand-gold h-4 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+          <div class="w-1 bg-brand-gold h-6 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+          <div class="w-1 bg-brand-gold h-3 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+          <div class="w-1 bg-brand-gold h-5 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
+        </div>
+        <span class="font-display font-bold text-2xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
+      </a>
+      <nav class="hidden md:flex justify-center items-center gap-8">
+        <a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="{% url 'accounts:contact' %}">İletişim</a>
+      </nav>
+      <div class="hidden md:flex justify-end items-center gap-4">
+        <span class="text-xs text-brand-gray uppercase tracking-widest">Merhaba, <span class="text-white font-semibold">{{ request.user.first_name|default:request.user.username|upper }}</span></span>
+        <a class="px-4 py-2 border border-white/10 text-brand-gray text-xs font-bold tracking-wider uppercase hover:border-brand-gold hover:text-white transition-all" href="{% url 'accounts:logout' %}">Çıkış Yap</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN LAYOUT -->
+  <div class="flex" style="padding-top:73px; min-height:100vh;">
+
+    <!-- SIDEBAR -->
+    <aside class="w-64 flex-shrink-0 bg-brand-dark border-r border-white/8 sticky top-[73px] h-[calc(100vh-73px)] overflow-y-auto sidebar-scroll">
+      <div class="p-4">
+        <div class="flex items-center justify-between mb-5">
+          <h2 class="text-[10px] font-bold tracking-[0.3em] uppercase text-brand-gray">Kütüphane</h2>
+          <button class="w-6 h-6 flex items-center justify-center border border-white/10 text-brand-gray hover:border-brand-gold hover:text-brand-gold transition-all" title="Yeni Klasör">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+          </button>
+        </div>
+
+        <nav class="space-y-0.5">
+          <!-- Tüm Dosyalar (active) -->
+          <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 text-[11px] bg-brand-gold/10 border-l-2 border-brand-gold text-brand-gold font-semibold tracking-wide">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            Tüm Dosyalar
+            <span class="ml-auto text-[9px] bg-brand-gold/20 text-brand-gold px-1.5 py-0.5">{{ total_files }}</span>
+          </a>
+
+          {% for folder in root_folders %}
+          <div>
+            <button class="w-full flex items-center gap-2.5 px-3 py-2.5 text-[11px] text-white/60 hover:text-white hover:bg-white/5 transition-colors">
+              <svg class="w-2.5 h-2.5 flex-shrink-0 text-white/30" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+              <svg class="w-3.5 h-3.5 flex-shrink-0 text-brand-gold/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              {{ folder.name }}
+              <span class="ml-auto text-[9px] text-brand-gray/50">{{ folder.files.all|length }}</span>
+            </button>
+            {% with subfolders=folder.subfolders.all %}
+            {% if subfolders %}
+            <div class="ml-4 border-l border-white/5 pl-3 space-y-0.5">
+              {% for subfolder in subfolders %}
+              <a href="#" class="flex items-center gap-2 px-2 py-1.5 text-[10px] text-white/40 hover:text-white hover:bg-white/5 transition-colors">
+                <svg class="w-3 h-3 text-white/20 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                {{ subfolder.name }}
+              </a>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+          </div>
+          {% empty %}
+          <p class="text-[10px] text-white/20 px-3 py-2 italic">Henüz klasör yok.</p>
+          {% endfor %}
+        </nav>
+
+        <div class="mt-6 pt-5 border-t border-white/5">
+          <button class="w-full flex items-center justify-center gap-2 py-2.5 border border-dashed border-brand-gold/25 text-brand-gold/50 text-[10px] tracking-widest uppercase hover:border-brand-gold hover:text-brand-gold transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+            Dosya Yükle
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KANBAN MAIN AREA -->
+    <main class="flex-1 min-w-0 overflow-x-auto bg-[#0a0a0a]">
+      <div class="p-5 min-w-[720px]">
+
+        <!-- Board Header -->
+        <div class="flex items-center justify-between mb-5">
+          <h1 class="font-display font-bold text-base tracking-[0.2em] uppercase text-white">Revizyon Panosu</h1>
+          <div class="flex items-center gap-3">
+            <span class="text-[10px] text-brand-gray uppercase tracking-wider">Sıralama:</span>
+            <select class="bg-[#1a1a1a] border border-white/10 text-white/60 text-[11px] px-3 py-1.5 focus:outline-none focus:border-brand-gold cursor-pointer">
+              <option>Son Eklenen</option>
+              <option>Ad (A-Z)</option>
+              <option>Süre</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 3 Columns -->
+        <div class="grid grid-cols-3 gap-4 items-start">
+
+          <!-- ── COLUMN 1: İncelenecek ── -->
+          <div class="bg-[#0e0e0e] border border-white/5 rounded-sm">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/5">
+              <div class="flex items-center gap-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-blue-400/60"></div>
+                <h3 class="text-[10px] font-bold tracking-[0.25em] uppercase text-white/70">İncelenecek</h3>
+              </div>
+              <span class="font-mono text-[10px] bg-blue-400/10 text-blue-400/60 px-2 py-0.5">{{ incelenecek.count }}</span>
+            </div>
+            <div class="p-3 space-y-3 kanban-scroll overflow-y-auto" data-status="incelenecek" style="max-height:calc(100vh - 210px);">
+
+              {% for audio in incelenecek %}
+              <div class="kanban-card bg-[#181818] border border-white/8 rounded-sm p-3" draggable="true" data-audio-id="{{ audio.pk }}">
+                <div class="flex items-start gap-2.5">
+                  <div class="flex-shrink-0 mt-0.5 text-white/15 cursor-grab">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><circle cx="7" cy="4" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="7" cy="16" r="1.5"/><circle cx="13" cy="4" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="13" cy="16" r="1.5"/></svg>
+                  </div>
+                  <button class="flex-shrink-0 w-7 h-7 bg-brand-gold/10 border border-brand-gold/20 rounded flex items-center justify-center cursor-pointer transition-colors hover:bg-brand-gold/20 focus:outline-none" data-play-btn title="Oynat">
+                    <svg class="w-3.5 h-3.5 text-brand-gold/60" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[11px] font-semibold text-white truncate mb-1.5">{{ audio.title }}</p>
+                    <div class="flex items-center gap-px h-6" aria-hidden="true">
+                      <div class="w-px bg-gray-600/60 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:80%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:90%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:45%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:80%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:95%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:45%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:60%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:85%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:45%"></div>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] text-brand-gray flex-shrink-0 ml-1">{{ audio.duration_display }}</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-white/5">
+                  <button class="flex items-center gap-1 px-2 py-1 text-[9px] text-white/40 border border-white/8 hover:border-brand-gold/50 hover:text-brand-gold transition-all uppercase tracking-wider">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                    Yorum
+                  </button>
+                  <button class="flex items-center gap-1 px-2 py-1 text-[9px] text-white/40 border border-white/8 hover:border-red-400/50 hover:text-red-400 transition-all uppercase tracking-wider">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                    Sesli Not
+                  </button>
+                </div>
+                <div class="mt-2.5">
+                  <button class="flex items-center gap-1 w-full focus:outline-none" data-comment-toggle aria-expanded="false">
+                    <svg class="w-2.5 h-2.5 flex-shrink-0 text-brand-gray/30 comments-chevron" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em]">Yorumlar (0)</span>
+                  </button>
+                  <div data-comment-body class="mt-1.5" hidden>
+                    <p class="text-[9px] text-white/20 italic">Henüz yorum yok</p>
+                  </div>
+                </div>
+              </div>
+              {% empty %}
+              <p class="text-[10px] text-white/25 italic text-center py-4">Bu sütunda dosya yok.</p>
+              {% endfor %}
+
+            </div>
+          </div>
+
+          <!-- ── COLUMN 2: Revize Bekliyor ── -->
+          <div class="bg-[#0e0e0e] border border-white/5 rounded-sm">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/5">
+              <div class="flex items-center gap-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-amber-400/60"></div>
+                <h3 class="text-[10px] font-bold tracking-[0.25em] uppercase text-white/70">Revize Bekliyor</h3>
+              </div>
+              <span class="font-mono text-[10px] bg-amber-400/10 text-amber-400/60 px-2 py-0.5">{{ revize.count }}</span>
+            </div>
+            <div class="p-3 space-y-3 kanban-scroll overflow-y-auto" data-status="revize" style="max-height:calc(100vh - 210px);">
+
+              {% for audio in revize %}
+              <div class="kanban-card bg-[#181818] border border-amber-400/12 rounded-sm p-3" draggable="true" data-audio-id="{{ audio.pk }}">
+                <div class="flex items-start gap-2.5">
+                  <div class="flex-shrink-0 mt-0.5 text-white/15 cursor-grab">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><circle cx="7" cy="4" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="7" cy="16" r="1.5"/><circle cx="13" cy="4" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="13" cy="16" r="1.5"/></svg>
+                  </div>
+                  <button class="flex-shrink-0 w-7 h-7 bg-amber-400/10 border border-amber-400/20 rounded flex items-center justify-center cursor-pointer transition-colors hover:bg-amber-400/20 focus:outline-none" data-play-btn title="Oynat">
+                    <svg class="w-3.5 h-3.5 text-amber-400/60" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[11px] font-semibold text-white truncate mb-1.5">{{ audio.title }}</p>
+                    <div class="flex items-center gap-px h-6" aria-hidden="true">
+                      <div class="w-px bg-gray-600/60 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:80%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:90%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:45%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:80%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:95%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:45%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:60%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:85%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-600/60 rounded-sm" style="height:45%"></div>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] text-brand-gray flex-shrink-0 ml-1">{{ audio.duration_display }}</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-white/5">
+                  <button class="flex items-center gap-1 px-2 py-1 text-[9px] text-white/40 border border-white/8 hover:border-brand-gold/50 hover:text-brand-gold transition-all uppercase tracking-wider">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                    Yorum
+                  </button>
+                  <button class="flex items-center gap-1 px-2 py-1 text-[9px] text-white/40 border border-white/8 hover:border-red-400/50 hover:text-red-400 transition-all uppercase tracking-wider">
+                    <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                    Sesli Not
+                  </button>
+                </div>
+                <div class="mt-2.5">
+                  <button class="flex items-center gap-1 w-full focus:outline-none" data-comment-toggle aria-expanded="false">
+                    <svg class="w-2.5 h-2.5 flex-shrink-0 text-brand-gray/30 comments-chevron" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em]">Yorumlar (0)</span>
+                  </button>
+                  <div data-comment-body class="mt-1.5" hidden>
+                    <p class="text-[9px] text-white/20 italic">Henüz yorum yok</p>
+                  </div>
+                </div>
+              </div>
+              {% empty %}
+              <p class="text-[10px] text-white/25 italic text-center py-4">Bu sütunda dosya yok.</p>
+              {% endfor %}
+
+            </div>
+          </div>
+
+          <!-- ── COLUMN 3: Tamamlandı ── -->
+          <div class="bg-[#0e0e0e] border border-white/5 rounded-sm">
+            <div class="flex items-center justify-between px-4 py-3 border-b border-white/5">
+              <div class="flex items-center gap-2">
+                <div class="w-1.5 h-1.5 rounded-full bg-emerald-400/60"></div>
+                <h3 class="text-[10px] font-bold tracking-[0.25em] uppercase text-white/70">Tamamlandı</h3>
+              </div>
+              <span class="font-mono text-[10px] bg-emerald-400/10 text-emerald-400/60 px-2 py-0.5">{{ tamamlandi.count }}</span>
+            </div>
+            <div class="p-3 space-y-3 kanban-scroll overflow-y-auto" data-status="tamamlandi" style="max-height:calc(100vh - 210px);">
+
+              {% for audio in tamamlandi %}
+              <div class="kanban-card bg-[#181818] border border-emerald-400/12 opacity-75 rounded-sm p-3" draggable="true" data-audio-id="{{ audio.pk }}">
+                <div class="flex items-start gap-2.5">
+                  <div class="flex-shrink-0 mt-0.5 text-white/15 cursor-grab">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><circle cx="7" cy="4" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="7" cy="16" r="1.5"/><circle cx="13" cy="4" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="13" cy="16" r="1.5"/></svg>
+                  </div>
+                  <button class="flex-shrink-0 w-7 h-7 bg-emerald-400/10 border border-emerald-400/20 rounded flex items-center justify-center cursor-pointer transition-colors hover:bg-emerald-400/20 focus:outline-none" data-play-btn title="Oynat">
+                    <svg class="w-3.5 h-3.5 text-emerald-400/60" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+                  </button>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-1.5 mb-1.5">
+                      <p class="text-[11px] font-semibold text-white/50 truncate">{{ audio.title }}</p>
+                      <span class="flex-shrink-0 text-[8px] bg-emerald-400/15 text-emerald-400/70 px-1.5 py-0.5 font-mono uppercase">✓ Onay</span>
+                    </div>
+                    <div class="flex items-center gap-px h-6" aria-hidden="true">
+                      <div class="w-px bg-gray-700/40 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:80%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:90%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:45%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:80%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:95%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:45%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:70%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:55%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:60%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:75%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:85%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:65%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:50%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:40%"></div><div class="w-px bg-gray-700/40 rounded-sm" style="height:45%"></div>
+                    </div>
+                  </div>
+                  <span class="font-mono text-[10px] text-brand-gray/40 flex-shrink-0 ml-1">{{ audio.duration_display }}</span>
+                </div>
+                <div class="mt-2.5">
+                  <button class="flex items-center gap-1 w-full focus:outline-none" data-comment-toggle aria-expanded="false">
+                    <svg class="w-2.5 h-2.5 flex-shrink-0 text-brand-gray/30 comments-chevron" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                    <span class="font-mono text-[9px] text-brand-gray/30 uppercase tracking-[0.2em]">Yorumlar (0)</span>
+                  </button>
+                  <div data-comment-body class="mt-1.5" hidden>
+                    <p class="text-[9px] text-white/20 italic">Henüz yorum yok</p>
+                  </div>
+                </div>
+              </div>
+              {% empty %}
+              <p class="text-[10px] text-white/25 italic text-center py-4">Bu sütunda dosya yok.</p>
+              {% endfor %}
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-black pt-20 pb-10 border-t border-white/10">
+    <div class="container mx-auto px-6 text-center">
+      <a class="inline-flex items-center gap-2 group mb-12" href="{% url 'home' %}">
+        <div class="flex items-end gap-1 h-10">
+          <div class="w-1.5 bg-brand-gold h-4 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+          <div class="w-1.5 bg-brand-gold h-8 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+          <div class="w-1.5 bg-brand-gold h-10 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+          <div class="w-1.5 bg-brand-gold h-6 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+          <div class="w-1.5 bg-brand-gold h-9 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
+        </div>
+        <div class="text-left">
+          <div class="font-display font-bold text-2xl tracking-widest text-white uppercase">SFX<span class="text-brand-gold">Flow</span></div>
+          <div class="text-[10px] tracking-[0.3em] text-brand-gray uppercase mt-1">Audio Revision System</div>
+        </div>
+      </a>
+      <div class="flex flex-col md:flex-row justify-center items-center gap-8 mb-12 text-sm text-brand-gray font-light tracking-wider">
+        <div class="flex items-center gap-2 hover:text-white transition-colors cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+          <span>furkanbatuhankocak@gmail.com</span>
+        </div>
+      </div>
+      <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-xs text-brand-gray/50 uppercase tracking-widest">
+        <p>© 2026 SFXFlow. Tüm hakları saklıdır.</p>
+        <p class="mt-4 md:mt-0">Designed for Professionals</p>
+      </div>
+    </div>
+  </footer>
+
+
+  <script>
+  (function () {
+    'use strict';
+
+    let dragged = null;
+    const zones = document.querySelectorAll('.kanban-scroll');
+
+    // Run once on load to mark any initially-empty columns
+    syncState();
+
+    // Drag events wired to every card
+    document.querySelectorAll('.kanban-card').forEach(card => {
+      card.addEventListener('dragstart', () => {
+        dragged = card;
+        setTimeout(() => { card.style.opacity = '0.3'; }, 0);
+      });
+      card.addEventListener('dragend', () => {
+        if (dragged) dragged.style.opacity = '';
+        dragged = null;
+        zones.forEach(z => { z.style.outline = ''; });
+      });
+    });
+
+    // Read Django CSRF cookie for fetch calls
+    function getCookie(name) {
+      const match = document.cookie.split(';')
+        .map(c => c.trim())
+        .find(c => c.startsWith(name + '='));
+      return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
+    }
+
+    // Column drop zones
+    zones.forEach(zone => {
+      zone.addEventListener('dragover', e => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+        zone.style.outline = '1px solid rgba(212,175,55,0.4)';
+      });
+
+      zone.addEventListener('dragleave', e => {
+        if (!zone.contains(e.relatedTarget)) zone.style.outline = '';
+      });
+
+      zone.addEventListener('drop', e => {
+        e.preventDefault();
+        if (!dragged) return;
+
+        // Insert at the cursor position, not always at the bottom
+        const before = getInsertBefore(zone, e.clientY);
+        if (before) zone.insertBefore(dragged, before);
+        else zone.appendChild(dragged);
+
+        zones.forEach(z => { z.style.outline = ''; });
+
+        // Opacity: 0.75 in Tamamlandı column, full elsewhere
+        const h3 = zone.parentElement.querySelector('h3');
+        const isDone = h3 && h3.textContent.includes('Tamamlandı');
+        dragged.classList.remove('opacity-75');
+        dragged.style.opacity = isDone ? '0.75' : '';
+
+        // Persist the new status to the database
+        const audioId = dragged.dataset.audioId;
+        const newStatus = zone.dataset.status;
+        if (audioId && newStatus) {
+          fetch("{% url 'accounts:update_audio_status' %}", {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': getCookie('csrftoken'),
+            },
+            body: JSON.stringify({ audio_id: parseInt(audioId, 10), status: newStatus }),
+          }).catch(console.error);
+        }
+
+        dragged = null;
+        syncState();
+      });
+    });
+
+    // Returns the card the dragged item should be inserted BEFORE,
+    // based on which card's midpoint is below the mouse. Returns null to append.
+    function getInsertBefore(zone, mouseY) {
+      const siblings = [...zone.querySelectorAll(':scope > .kanban-card')]
+        .filter(c => c !== dragged);
+      for (const card of siblings) {
+        const { top, height } = card.getBoundingClientRect();
+        if (mouseY < top + height / 2) return card;
+      }
+      return null;
+    }
+
+    // Syncs count badges and empty-state class for every zone
+    function syncState() {
+      zones.forEach(z => {
+        const count = z.querySelectorAll(':scope > .kanban-card').length;
+        const badge = z.previousElementSibling?.querySelector('span');
+        if (badge) badge.textContent = count;
+        z.classList.toggle('drop-empty', count === 0);
+      });
+    }
+
+    // ── Play/Pause toggle ────────────────────────────────────────────────
+    let playingBtn = null;
+    const PLAY_SVG  = '<polygon points="5,3 19,12 5,21"/>';
+    const PAUSE_SVG = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+
+    function setPlayState(btn, playing) {
+      btn.querySelector('svg').innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
+      btn.title = playing ? 'Durdur' : 'Oynat';
+      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    }
+
+    document.addEventListener('click', function(e) {
+      // Play/Pause
+      const playBtn = e.target.closest('[data-play-btn]');
+      if (playBtn) {
+        if (playingBtn && playingBtn !== playBtn) setPlayState(playingBtn, false);
+        const isNowPlaying = playingBtn !== playBtn;
+        playingBtn = isNowPlaying ? playBtn : null;
+        setPlayState(playBtn, isNowPlaying);
+      }
+
+      // Comment Toggle
+      const toggle = e.target.closest('[data-comment-toggle]');
+      if (toggle) {
+        const body = toggle.parentElement.querySelector('[data-comment-body]');
+        if (!body) return;
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        const chevron  = toggle.querySelector('.comments-chevron');
+        toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        body.hidden = expanded;
+        if (chevron) chevron.style.transform = expanded ? 'rotate(-90deg)' : '';
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

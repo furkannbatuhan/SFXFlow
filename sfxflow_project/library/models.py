@@ -36,5 +36,12 @@ class AudioFile(models.Model):
     duration = models.FloatField(null=True, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
 
+    @property
+    def duration_display(self):
+        if self.duration is None:
+            return '--:--'
+        total = int(self.duration)
+        return f'{total // 60}:{total % 60:02d}'
+
     def __str__(self):
         return self.title

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-  <title>İletişim — SFXFlow</title>
+  <title>Kayıt Ol — SFXFlow</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script>
     tailwind.config = {
@@ -38,9 +38,9 @@
 
   <!-- BEGIN: MainHeader -->
   <header class="fixed w-full z-50 bg-black/80 backdrop-blur-md border-b border-white/10 transition-all duration-300 py-4">
-    <div class="container mx-auto px-6 lg:px-12 flex justify-between items-center">
+    <div class="container mx-auto px-6 lg:px-12 grid grid-cols-3 items-center">
       <!-- Logo -->
-      <a class="flex items-center gap-2 group" href="index.html">
+      <a class="flex items-center gap-2 group" href="{% url 'home' %}">
         <div class="flex items-end gap-0.5 h-6 opacity-90 group-hover:opacity-100 transition-opacity">
           <div class="w-1 bg-brand-gold h-2 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
           <div class="w-1 bg-brand-gold h-4 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
@@ -51,68 +51,41 @@
         <span class="font-display font-bold text-2xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
       </a>
       <!-- Desktop Navigation -->
-      <nav class="hidden md:flex items-center gap-8">
-        <a class="text-sm font-semibold tracking-widest uppercase text-brand-gold" href="contact.html">İletişim</a>
+      <nav class="hidden md:flex justify-center items-center gap-8">
+        <a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="contact.html">İletişim</a>
       </nav>
-      <!-- Auth Buttons -->
-      <div class="hidden md:flex items-center gap-4">
-        <a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="login.html">
+      <!-- Auth Button -->
+      <div class="hidden md:flex justify-end">
+        <a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="{% url 'accounts:login' %}">
           Giriş Yap
-        </a>
-        <a class="px-6 py-2.5 border-2 border-brand-gold text-brand-gold text-sm font-bold tracking-wider uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="register.html">
-          Kayıt Ol
         </a>
       </div>
     </div>
   </header>
   <!-- END: MainHeader -->
 
-  <!-- BEGIN: Page Hero -->
-  <section class="pt-32 pb-16 bg-brand-darker text-center">
-    <div class="container mx-auto px-6">
-      <h1 class="font-display font-bold text-4xl tracking-widest uppercase text-white">İletişime Geç</h1>
-      <div class="w-24 h-px bg-brand-gold mx-auto mt-4"></div>
-      <p class="text-brand-gray text-sm tracking-wider mt-3">Sorularınız için buradayız.</p>
-    </div>
-  </section>
-  <!-- END: Page Hero -->
+  <!-- BEGIN: Register Section -->
+  <main class="min-h-screen flex items-center justify-center pt-24 pb-16 bg-brand-darker">
+    <div class="w-full max-w-md mx-auto px-4">
+      <div class="bg-brand-dark border border-white/10 p-10">
 
-  <!-- BEGIN: 2-Column Contact Section -->
-  <section class="py-24 bg-brand-dark">
-    <div class="max-w-5xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
-
-      <!-- Left Column: Contact Info -->
-      <div>
-        <h2 class="font-display font-bold text-xl tracking-widest uppercase text-white mb-4">Bize Ulaşın</h2>
-        <div class="w-12 h-px bg-brand-gold mb-8"></div>
-        <p class="text-brand-gray text-sm leading-relaxed mb-10">
-          Projeleriniz, iş birlikleri veya destek talepleriniz için aşağıdaki kanallardan bize yazabilirsiniz.
-        </p>
-
-        <!-- Email Card -->
-        <div class="flex items-center gap-4 bg-[#0a0a0a] border border-white/10 p-5">
-          <div class="flex-shrink-0">
-            <svg class="w-8 h-8 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
-            </svg>
+        <!-- Card Logo -->
+        <div class="flex flex-col items-center mb-8">
+          <div class="flex items-end gap-1 h-12 mb-4">
+            <div class="w-1.5 bg-brand-gold h-4 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
+            <div class="w-1.5 bg-brand-gold h-8 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
+            <div class="w-1.5 bg-brand-gold h-12 animate-[pulse_0.8s_ease-in-out_infinite_alternate_0.4s]"></div>
+            <div class="w-1.5 bg-brand-gold h-6 animate-[pulse_1.1s_ease-in-out_infinite_alternate_0.5s]"></div>
+            <div class="w-1.5 bg-brand-gold h-10 animate-[pulse_0.9s_ease-in-out_infinite_alternate_0.3s]"></div>
           </div>
-          <div>
-            <p class="text-xs text-brand-gray uppercase tracking-widest mb-1">E-posta</p>
-            <a href="mailto:destek@sfxflow.com" class="text-white font-bold tracking-wide text-sm hover:text-brand-gold transition-colors">
-              destek@sfxflow.com
-            </a>
-          </div>
+          <span class="font-display font-bold text-3xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
+          <p class="text-xs tracking-[0.3em] text-brand-gray uppercase mt-2">Yeni Hesap Oluştur</p>
+          <div class="w-16 h-px bg-brand-gold mt-4"></div>
         </div>
 
-        <p class="text-brand-gray/60 text-xs mt-4 italic">En geç 24 saat içinde yanıt veririz.</p>
-      </div>
-
-      <!-- Right Column: Contact Form -->
-      <div>
-        <h2 class="font-display font-bold text-xl tracking-widest uppercase text-white mb-4">Mesaj Gönder</h2>
-        <div class="w-12 h-px bg-brand-gold mb-8"></div>
-
+        <!-- Register Form -->
         <form action="#" method="post" class="space-y-5">
+          {% csrf_token %}
 
           <!-- Ad Soyad -->
           <div>
@@ -144,56 +117,78 @@
             />
           </div>
 
-          <!-- Konu -->
+          <!-- Şifre -->
           <div>
-            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="subject">
-              Konu
+            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="password">
+              Şifre
             </label>
             <input
-              id="subject"
-              type="text"
-              name="subject"
-              placeholder="Mesajınızın konusu"
+              id="password"
+              type="password"
+              name="password"
+              placeholder="••••••••"
               required
               class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50"
             />
           </div>
 
-          <!-- Mesaj -->
+          <!-- Şifre Tekrar -->
           <div>
-            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="message">
-              Mesaj
+            <label class="block text-xs font-bold tracking-widest uppercase text-brand-gray mb-2" for="password2">
+              Şifre Tekrar
             </label>
-            <textarea
-              id="message"
-              name="message"
-              rows="5"
-              placeholder="Mesajınızı buraya yazın..."
+            <input
+              id="password2"
+              type="password"
+              name="password2"
+              placeholder="••••••••"
               required
-              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50 resize-none"
-            ></textarea>
+              class="w-full bg-[#0a0a0a] border border-white/10 text-white px-4 py-3 text-sm focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/50"
+            />
           </div>
+
+          <!-- Kullanım Koşulları -->
+          <label class="flex items-start gap-3 cursor-pointer mt-1">
+            <input
+              type="checkbox"
+              name="terms"
+              required
+              class="mt-0.5 w-4 h-4 accent-brand-gold bg-[#0a0a0a] border border-white/20 rounded-none flex-shrink-0"
+            />
+            <span class="text-xs text-brand-gray leading-relaxed">
+              <a href="#" class="text-brand-gold hover:text-white transition-colors">Kullanım Koşulları</a>'nı ve
+              <a href="#" class="text-brand-gold hover:text-white transition-colors">Gizlilik Politikası</a>'nı okudum, kabul ediyorum.
+            </span>
+          </label>
 
           <!-- Submit -->
           <button
             type="submit"
-            class="w-full bg-brand-gold text-black font-bold tracking-widest uppercase py-3.5 hover:bg-white transition-colors duration-300"
+            class="w-full bg-brand-gold text-black font-bold tracking-widest uppercase py-3.5 hover:bg-white transition-colors duration-300 mt-2"
           >
-            Mesaj Gönder
+            Kayıt Ol
           </button>
 
         </form>
-      </div>
 
+        <!-- Login Link -->
+        <p class="text-center text-sm text-brand-gray mt-8">
+          Zaten hesabın var mı?
+          <a href="{% url 'accounts:login' %}" class="text-brand-gold font-bold hover:text-white transition-colors ml-1 uppercase tracking-wider text-xs">
+            Giriş Yap
+          </a>
+        </p>
+
+      </div>
     </div>
-  </section>
-  <!-- END: 2-Column Contact Section -->
+  </main>
+  <!-- END: Register Section -->
 
   <!-- BEGIN: Footer -->
   <footer class="bg-black pt-20 pb-10 border-t border-white/10">
     <div class="container mx-auto px-6 text-center">
       <!-- Footer Logo -->
-      <a class="inline-flex items-center gap-2 group mb-12" href="index.html">
+      <a class="inline-flex items-center gap-2 group mb-12" href="{% url 'home' %}">
         <div class="flex items-end gap-1 h-10">
           <div class="w-1.5 bg-brand-gold h-4 animate-[pulse_1s_ease-in-out_infinite_alternate]"></div>
           <div class="w-1.5 bg-brand-gold h-8 animate-[pulse_1.2s_ease-in-out_infinite_alternate_0.2s]"></div>
