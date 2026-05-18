@@ -1,3 +1,22 @@
 from django.db import models
 
-# Create your models here.
+
+class Comment(models.Model):
+    audio_file = models.ForeignKey(
+        'library.AudioFile',
+        on_delete=models.CASCADE,
+        related_name='comments',
+    )
+    user = models.ForeignKey(
+        'auth.User',
+        on_delete=models.CASCADE,
+        related_name='audio_comments',
+    )
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created_at']
+
+    def __str__(self):
+        return f'{self.user} → {self.audio_file}: {self.text[:40]}'

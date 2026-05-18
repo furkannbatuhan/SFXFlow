@@ -52,16 +52,24 @@
       </a>
       <!-- Desktop Navigation -->
       <nav class="hidden md:flex justify-center items-center gap-8">
-        <a class="text-sm font-semibold tracking-widest uppercase text-brand-gold" href="contact.html">İletişim</a>
+        {% if user.is_authenticated %}
+        <a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="{% url 'dashboard' %}">Kütüphane</a>
+        {% endif %}
+        <a class="text-sm font-semibold tracking-widest uppercase text-brand-gold" href="{% url 'accounts:contact' %}">İletişim</a>
       </nav>
       <!-- Auth Buttons -->
       <div class="hidden md:flex justify-end items-center gap-4">
+        {% if user.is_authenticated %}
+        <span class="text-xs text-brand-gray uppercase tracking-widest">Merhaba, <span class="text-white font-semibold">{{ request.user.first_name|default:request.user.username|upper }}</span></span>
+        <a class="px-4 py-2 border border-white/10 text-brand-gray text-xs font-bold tracking-wider uppercase hover:border-brand-gold hover:text-white transition-all" href="{% url 'accounts:logout' %}">Çıkış Yap</a>
+        {% else %}
         <a class="text-brand-gold text-sm font-bold tracking-wider uppercase hover:text-white transition-colors" href="{% url 'accounts:login' %}">
           Giriş Yap
         </a>
         <a class="px-6 py-2.5 border-2 border-brand-gold text-brand-gold text-sm font-bold tracking-wider uppercase hover:bg-brand-gold hover:text-black transition-all duration-300" href="{% url 'accounts:register' %}">
           Kayıt Ol
         </a>
+        {% endif %}
       </div>
     </div>
   </header>

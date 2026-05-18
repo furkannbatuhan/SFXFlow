@@ -5,6 +5,7 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>Revizyon Panosu — SFXFlow</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.3/Sortable.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -30,8 +31,9 @@
   <style>
     @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Montserrat:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap");
     body { background-color: #0a0a0a; color: #f4f4f4; }
-    .kanban-card[draggable="true"] { cursor: grab; }
-    .kanban-card[draggable="true"]:active { cursor: grabbing; opacity: 0.75; }
+    .kanban-card { cursor: default; }
+    .drag-mode-active .kanban-card { cursor: grab; }
+    .drag-mode-active .kanban-card:active { cursor: grabbing; }
     .kanban-scroll { min-height: 400px; }
     .kanban-scroll.drop-empty::after {
       content: 'Buraya Sürükle';
@@ -52,7 +54,32 @@
     .kanban-scroll::-webkit-scrollbar-thumb:hover { background: #d4af37; }
     .sidebar-scroll::-webkit-scrollbar { width: 3px; }
     .sidebar-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.06); }
-    .comments-chevron { transition: transform 0.2s ease; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none;
+      background: rgba(255,255,255,0.09); height: 3px; border-radius: 2px;
+      outline: none; cursor: pointer; transition: background 0.2s;
+    }
+    input[type="range"]:hover { background: rgba(139,92,246,0.30); }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; width: 16px; height: 16px;
+      border-radius: 50%; background: #7c3aed; cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.20);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    input[type="range"]:hover::-webkit-slider-thumb {
+      background: #8b5cf6;
+      box-shadow: 0 0 0 5px rgba(139,92,246,0.28), 0 0 10px rgba(139,92,246,0.35);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px; height: 16px; border: none;
+      border-radius: 50%; background: #7c3aed; cursor: pointer;
+      box-shadow: 0 0 0 3px rgba(124,58,237,0.20);
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+    input[type="range"]:hover::-moz-range-thumb {
+      background: #8b5cf6; box-shadow: 0 0 0 5px rgba(139,92,246,0.28);
+    }
+    input[type="range"]::-webkit-slider-runnable-track { height: 3px; }
   </style>
 </head>
 <body class="antialiased selection:bg-brand-gold selection:text-black">
@@ -71,6 +98,7 @@
         <span class="font-display font-bold text-2xl tracking-wider text-white">SFX<span class="text-brand-gold">Flow</span></span>
       </a>
       <nav class="hidden md:flex justify-center items-center gap-8">
+        <a class="text-sm font-semibold tracking-widest uppercase text-brand-gold" href="{% url 'dashboard' %}">Kütüphane</a>
         <a class="text-sm font-semibold tracking-widest uppercase text-white/70 hover:text-brand-gold transition-colors" href="{% url 'accounts:contact' %}">İletişim</a>
       </nav>
       <div class="hidden md:flex justify-end items-center gap-4">
@@ -88,43 +116,40 @@
       <div class="p-4">
         <div class="flex items-center justify-between mb-5">
           <h2 class="text-[10px] font-bold tracking-[0.3em] uppercase text-brand-gray">Kütüphane</h2>
-          <button class="w-6 h-6 flex items-center justify-center border border-white/10 text-brand-gray hover:border-brand-gold hover:text-brand-gold transition-all" title="Yeni Klasör">
+          <button id="open-folder-modal" class="flex items-center gap-1 text-brand-gray/50 hover:text-brand-gold transition-colors" title="Klasör Oluştur">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"/></svg>
+            <span class="text-[9px] uppercase tracking-[0.2em]">Klasör Oluştur</span>
           </button>
         </div>
 
         <nav class="space-y-0.5">
-          <!-- Tüm Dosyalar (active) -->
-          <a href="#" class="flex items-center gap-2.5 px-3 py-2.5 text-[11px] bg-brand-gold/10 border-l-2 border-brand-gold text-brand-gold font-semibold tracking-wide">
+          <!-- Tüm Dosyalar -->
+          <a href="{% url 'dashboard' %}" class="flex items-center gap-2.5 px-3 py-2.5 text-[11px] font-semibold tracking-wide transition-colors {% if not selected_folder %}bg-brand-gold/10 border-l-2 border-brand-gold text-brand-gold{% else %}text-white/60 hover:text-white hover:bg-white/5{% endif %}">
             <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
             Tüm Dosyalar
-            <span class="ml-auto text-[9px] bg-brand-gold/20 text-brand-gold px-1.5 py-0.5">{{ total_files }}</span>
+            <span class="ml-auto text-[9px] px-1.5 py-0.5 {% if not selected_folder %}bg-brand-gold/20 text-brand-gold{% else %}text-brand-gray/50{% endif %}">{{ total_files }}</span>
           </a>
 
-          {% for folder in root_folders %}
-          <div>
-            <button class="w-full flex items-center gap-2.5 px-3 py-2.5 text-[11px] text-white/60 hover:text-white hover:bg-white/5 transition-colors">
-              <svg class="w-2.5 h-2.5 flex-shrink-0 text-white/30" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-              <svg class="w-3.5 h-3.5 flex-shrink-0 text-brand-gold/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-              {{ folder.name }}
-              <span class="ml-auto text-[9px] text-brand-gray/50">{{ folder.files.all|length }}</span>
-            </button>
-            {% with subfolders=folder.subfolders.all %}
-            {% if subfolders %}
-            <div class="ml-4 border-l border-white/5 pl-3 space-y-0.5">
-              {% for subfolder in subfolders %}
-              <a href="#" class="flex items-center gap-2 px-2 py-1.5 text-[10px] text-white/40 hover:text-white hover:bg-white/5 transition-colors">
-                <svg class="w-3 h-3 text-white/20 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
-                {{ subfolder.name }}
+          {% if folder_tree %}
+            {% for item in folder_tree %}
+              {% if item.depth == 0 %}
+              <a href="{% url 'dashboard' %}?folder={{ item.folder.id }}" class="w-full flex items-center gap-2.5 px-3 py-2.5 text-[11px] transition-colors {% if selected_folder and selected_folder.id == item.folder.id %}bg-brand-gold/10 border-l-2 border-brand-gold text-brand-gold{% else %}text-white/60 hover:text-white hover:bg-white/5{% endif %}">
+                <svg class="w-2.5 h-2.5 flex-shrink-0 {% if selected_folder and selected_folder.id == item.folder.id %}text-brand-gold/60{% else %}text-white/30{% endif %}" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
+                <svg class="w-3.5 h-3.5 flex-shrink-0 text-brand-gold/50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                {{ item.folder.name }}
+                <span class="ml-auto text-[9px] {% if selected_folder and selected_folder.id == item.folder.id %}text-brand-gold{% else %}text-brand-gray/50{% endif %}">{{ item.folder.total_file_count }}</span>
               </a>
-              {% endfor %}
-            </div>
-            {% endif %}
-            {% endwith %}
-          </div>
-          {% empty %}
+              {% else %}
+              <a href="{% url 'dashboard' %}?folder={{ item.folder.id }}" class="flex items-center gap-2 py-1.5 text-[10px] transition-colors border-l {% if selected_folder and selected_folder.id == item.folder.id %}border-brand-gold bg-brand-gold/10 text-brand-gold{% else %}border-white/5 text-white/40 hover:text-white hover:bg-white/5{% endif %}" style="padding-left: {{ item.depth|add:1 }}rem; padding-right: 0.75rem;">
+                <svg class="w-3 h-3 flex-shrink-0 {% if selected_folder and selected_folder.id == item.folder.id %}text-brand-gold/50{% else %}text-white/20{% endif %}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                {{ item.folder.name }}
+                <span class="ml-auto text-[9px] {% if selected_folder and selected_folder.id == item.folder.id %}text-brand-gold{% else %}text-brand-gray/50{% endif %}">{{ item.folder.total_file_count }}</span>
+              </a>
+              {% endif %}
+            {% endfor %}
+          {% else %}
           <p class="text-[10px] text-white/20 px-3 py-2 italic">Henüz klasör yok.</p>
-          {% endfor %}
+          {% endif %}
         </nav>
 
         <div class="mt-6 pt-5 border-t border-white/5">
@@ -140,9 +165,50 @@
     <main class="flex-1 min-w-0 overflow-x-auto bg-[#0a0a0a]">
       <div class="p-5 min-w-[720px]">
 
+        <!-- Django Messages -->
+        {% if messages %}
+        <div class="mb-4 space-y-2">
+          {% for message in messages %}
+          <div class="flex items-center gap-3 px-4 py-3 text-[11px] tracking-wide {% if message.tags == 'error' %}bg-red-900/30 border border-red-500/20 text-red-400{% else %}bg-brand-gold/10 border border-brand-gold/20 text-brand-gold{% endif %}">
+            <svg class="w-3.5 h-3.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              {% if message.tags == 'error' %}
+              <path d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+              {% else %}
+              <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/>
+              {% endif %}
+            </svg>
+            {{ message }}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+
         <!-- Board Header -->
         <div class="flex items-center justify-between mb-5">
-          <h1 class="font-display font-bold text-base tracking-[0.2em] uppercase text-white">Revizyon Panosu</h1>
+          <div>
+            <h1 class="font-display font-bold text-base tracking-[0.2em] uppercase text-white">
+              {% if selected_folder %}{{ selected_folder.name }}{% else %}Revizyon Panosu{% endif %}
+            </h1>
+            {% if selected_folder %}
+            <a href="{% url 'dashboard' %}" class="text-[9px] text-brand-gray/50 uppercase tracking-widest hover:text-brand-gold transition-colors">← Tüm Dosyalar</a>
+            {% endif %}
+          </div>
+          <div class="flex items-center gap-4">
+            <!-- Drag mode toggle — OFF by default -->
+            <label class="flex items-center gap-2.5 cursor-pointer select-none" title="Kartları sürükleme modunu aç/kapat">
+              <span class="text-[10px] uppercase tracking-widest text-brand-gray/60">Sürükleme Modu</span>
+              <div class="relative inline-flex items-center h-5">
+                <input type="checkbox" id="drag-mode-toggle" class="sr-only peer">
+                <div class="w-10 h-5 bg-white/10 border border-white/10 rounded-full peer-checked:bg-purple-700/80 peer-checked:border-purple-500/30 transition-all duration-300"></div>
+                <div class="pointer-events-none absolute left-0.5 top-0.5 w-4 h-4 rounded-full bg-white/30 transition-all duration-300 peer-checked:translate-x-5 peer-checked:bg-white shadow-sm"></div>
+              </div>
+            </label>
+            <button id="open-upload-modal" class="flex items-center gap-2 px-4 py-2 bg-purple-800/80 hover:bg-purple-700 text-white text-[11px] font-bold tracking-widest uppercase transition-colors duration-200">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              Ses Yükle
+            </button>
+          </div>
+
           <div class="flex items-center gap-3">
             <span class="text-[10px] text-brand-gray uppercase tracking-wider">Sıralama:</span>
             <select class="bg-[#1a1a1a] border border-white/10 text-white/60 text-[11px] px-3 py-1.5 focus:outline-none focus:border-brand-gold cursor-pointer">
@@ -154,7 +220,7 @@
         </div>
 
         <!-- 3 Columns -->
-        <div class="grid grid-cols-3 gap-4 items-start">
+        <div id="kanban-board" class="grid grid-cols-3 gap-4 items-start">
 
           <!-- ── COLUMN 1: İncelenecek ── -->
           <div class="bg-[#0e0e0e] border border-white/5 rounded-sm">
@@ -168,7 +234,7 @@
             <div class="p-3 space-y-3 kanban-scroll overflow-y-auto" data-status="incelenecek" style="max-height:calc(100vh - 210px);">
 
               {% for audio in incelenecek %}
-              <div class="kanban-card bg-[#181818] border border-white/8 rounded-sm p-3" draggable="true" data-audio-id="{{ audio.pk }}">
+              <div class="kanban-card bg-[#181818] border border-white/8 rounded-sm p-3" data-audio-id="{{ audio.pk }}" data-audio-url="{{ audio.file.url }}" data-audio-title="{{ audio.title }}">
                 <div class="flex items-start gap-2.5">
                   <div class="flex-shrink-0 mt-0.5 text-white/15 cursor-grab">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><circle cx="7" cy="4" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="7" cy="16" r="1.5"/><circle cx="13" cy="4" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="13" cy="16" r="1.5"/></svg>
@@ -184,6 +250,14 @@
                   </div>
                   <span class="font-mono text-[10px] text-brand-gray flex-shrink-0 ml-1">{{ audio.duration_display }}</span>
                 </div>
+                <div class="mt-2 flex items-center gap-2">
+                  <input type="range" data-progress min="0" max="100" value="0" step="0.1" draggable="false" class="flex-1">
+                  <span data-time class="font-mono text-[9px] text-brand-gray/40 w-8 text-right flex-shrink-0">0:00</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1.5 mb-1">
+                  <svg class="w-2.5 h-2.5 flex-shrink-0 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                  <input type="range" data-volume min="0" max="1" value="0.8" step="0.01" draggable="false" class="flex-1">
+                </div>
                 <div class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-white/5">
                   <button class="flex items-center gap-1 px-2 py-1 text-[9px] text-white/40 border border-white/8 hover:border-brand-gold/50 hover:text-brand-gold transition-all uppercase tracking-wider">
                     <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
@@ -195,18 +269,29 @@
                   </button>
                 </div>
                 <div class="mt-2.5">
-                  <button class="flex items-center gap-1 w-full focus:outline-none" data-comment-toggle aria-expanded="false">
-                    <svg class="w-2.5 h-2.5 flex-shrink-0 text-brand-gray/30 comments-chevron" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em]">Yorumlar (0)</span>
-                  </button>
-                  <div data-comment-body class="mt-1.5" hidden>
-                    <p class="text-[9px] text-white/20 italic">Henüz yorum yok</p>
-                  </div>
+                  <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer">Yorumlar ({{ audio.comments.all|length }})</span>
                 </div>
+                <!-- Hidden comment data — cloned into detail modal by JS -->
+                <template class="card-comments-tpl">
+                  {% for comment in audio.comments.all %}
+                  <div class="flex gap-2.5 py-2.5 border-b border-white/5 last:border-0">
+                    <div class="w-6 h-6 rounded-full bg-brand-gold/10 border border-brand-gold/20 flex items-center justify-center flex-shrink-0">
+                      <span class="font-bold text-[8px] text-brand-gold/70">{{ comment.user.first_name|default:comment.user.username|slice:":1"|upper }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-baseline gap-2 mb-1">
+                        <span class="text-[11px] font-semibold text-white/80">{{ comment.user.first_name|default:comment.user.username }}</span>
+                        <span class="text-[9px] text-white/25">{{ comment.created_at|date:"j F Y" }} Saat : {{ comment.created_at|date:"H.i" }}</span>
+                      </div>
+                      <p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>
+                    </div>
+                  </div>
+                  {% empty %}
+                  <p class="text-[10px] text-white/20 italic py-2">Henüz yorum yok.</p>
+                  {% endfor %}
+                </template>
               </div>
-              {% empty %}
-              <p class="text-[10px] text-white/25 italic text-center py-4">Bu sütunda dosya yok.</p>
-              {% endfor %}
+              {% empty %}{% endfor %}
 
             </div>
           </div>
@@ -223,7 +308,7 @@
             <div class="p-3 space-y-3 kanban-scroll overflow-y-auto" data-status="revize" style="max-height:calc(100vh - 210px);">
 
               {% for audio in revize %}
-              <div class="kanban-card bg-[#181818] border border-amber-400/12 rounded-sm p-3" draggable="true" data-audio-id="{{ audio.pk }}">
+              <div class="kanban-card bg-[#181818] border border-amber-400/12 rounded-sm p-3" data-audio-id="{{ audio.pk }}" data-audio-url="{{ audio.file.url }}" data-audio-title="{{ audio.title }}">
                 <div class="flex items-start gap-2.5">
                   <div class="flex-shrink-0 mt-0.5 text-white/15 cursor-grab">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><circle cx="7" cy="4" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="7" cy="16" r="1.5"/><circle cx="13" cy="4" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="13" cy="16" r="1.5"/></svg>
@@ -239,6 +324,14 @@
                   </div>
                   <span class="font-mono text-[10px] text-brand-gray flex-shrink-0 ml-1">{{ audio.duration_display }}</span>
                 </div>
+                <div class="mt-2 flex items-center gap-2">
+                  <input type="range" data-progress min="0" max="100" value="0" step="0.1" draggable="false" class="flex-1">
+                  <span data-time class="font-mono text-[9px] text-brand-gray/40 w-8 text-right flex-shrink-0">0:00</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1.5 mb-1">
+                  <svg class="w-2.5 h-2.5 flex-shrink-0 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                  <input type="range" data-volume min="0" max="1" value="0.8" step="0.01" draggable="false" class="flex-1">
+                </div>
                 <div class="flex items-center gap-1.5 mt-2.5 pt-2.5 border-t border-white/5">
                   <button class="flex items-center gap-1 px-2 py-1 text-[9px] text-white/40 border border-white/8 hover:border-brand-gold/50 hover:text-brand-gold transition-all uppercase tracking-wider">
                     <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
@@ -250,18 +343,28 @@
                   </button>
                 </div>
                 <div class="mt-2.5">
-                  <button class="flex items-center gap-1 w-full focus:outline-none" data-comment-toggle aria-expanded="false">
-                    <svg class="w-2.5 h-2.5 flex-shrink-0 text-brand-gray/30 comments-chevron" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em]">Yorumlar (0)</span>
-                  </button>
-                  <div data-comment-body class="mt-1.5" hidden>
-                    <p class="text-[9px] text-white/20 italic">Henüz yorum yok</p>
-                  </div>
+                  <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer">Yorumlar ({{ audio.comments.all|length }})</span>
                 </div>
+                <template class="card-comments-tpl">
+                  {% for comment in audio.comments.all %}
+                  <div class="flex gap-2.5 py-2.5 border-b border-white/5 last:border-0">
+                    <div class="w-6 h-6 rounded-full bg-brand-gold/10 border border-brand-gold/20 flex items-center justify-center flex-shrink-0">
+                      <span class="font-bold text-[8px] text-brand-gold/70">{{ comment.user.first_name|default:comment.user.username|slice:":1"|upper }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-baseline gap-2 mb-1">
+                        <span class="text-[11px] font-semibold text-white/80">{{ comment.user.first_name|default:comment.user.username }}</span>
+                        <span class="text-[9px] text-white/25">{{ comment.created_at|date:"j F Y" }} Saat : {{ comment.created_at|date:"H.i" }}</span>
+                      </div>
+                      <p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>
+                    </div>
+                  </div>
+                  {% empty %}
+                  <p class="text-[10px] text-white/20 italic py-2">Henüz yorum yok.</p>
+                  {% endfor %}
+                </template>
               </div>
-              {% empty %}
-              <p class="text-[10px] text-white/25 italic text-center py-4">Bu sütunda dosya yok.</p>
-              {% endfor %}
+              {% empty %}{% endfor %}
 
             </div>
           </div>
@@ -278,7 +381,7 @@
             <div class="p-3 space-y-3 kanban-scroll overflow-y-auto" data-status="tamamlandi" style="max-height:calc(100vh - 210px);">
 
               {% for audio in tamamlandi %}
-              <div class="kanban-card bg-[#181818] border border-emerald-400/12 opacity-75 rounded-sm p-3" draggable="true" data-audio-id="{{ audio.pk }}">
+              <div class="kanban-card bg-[#181818] border border-emerald-400/12 opacity-75 rounded-sm p-3" data-audio-id="{{ audio.pk }}" data-audio-url="{{ audio.file.url }}" data-audio-title="{{ audio.title }}">
                 <div class="flex items-start gap-2.5">
                   <div class="flex-shrink-0 mt-0.5 text-white/15 cursor-grab">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 20 20"><circle cx="7" cy="4" r="1.5"/><circle cx="7" cy="10" r="1.5"/><circle cx="7" cy="16" r="1.5"/><circle cx="13" cy="4" r="1.5"/><circle cx="13" cy="10" r="1.5"/><circle cx="13" cy="16" r="1.5"/></svg>
@@ -297,19 +400,37 @@
                   </div>
                   <span class="font-mono text-[10px] text-brand-gray/40 flex-shrink-0 ml-1">{{ audio.duration_display }}</span>
                 </div>
-                <div class="mt-2.5">
-                  <button class="flex items-center gap-1 w-full focus:outline-none" data-comment-toggle aria-expanded="false">
-                    <svg class="w-2.5 h-2.5 flex-shrink-0 text-brand-gray/30 comments-chevron" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/></svg>
-                    <span class="font-mono text-[9px] text-brand-gray/30 uppercase tracking-[0.2em]">Yorumlar (0)</span>
-                  </button>
-                  <div data-comment-body class="mt-1.5" hidden>
-                    <p class="text-[9px] text-white/20 italic">Henüz yorum yok</p>
-                  </div>
+                <div class="mt-2 flex items-center gap-2">
+                  <input type="range" data-progress min="0" max="100" value="0" step="0.1" draggable="false" class="flex-1">
+                  <span data-time class="font-mono text-[9px] text-brand-gray/30 w-8 text-right flex-shrink-0">0:00</span>
                 </div>
+                <div class="flex items-center gap-1.5 mt-1.5 mb-1">
+                  <svg class="w-2.5 h-2.5 flex-shrink-0 text-white/15" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+                  <input type="range" data-volume min="0" max="1" value="0.8" step="0.01" draggable="false" class="flex-1">
+                </div>
+                <div class="mt-2.5">
+                  <span class="font-mono text-[9px] text-brand-gray/30 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer">Yorumlar ({{ audio.comments.all|length }})</span>
+                </div>
+                <template class="card-comments-tpl">
+                  {% for comment in audio.comments.all %}
+                  <div class="flex gap-2.5 py-2.5 border-b border-white/5 last:border-0">
+                    <div class="w-6 h-6 rounded-full bg-brand-gold/10 border border-brand-gold/20 flex items-center justify-center flex-shrink-0">
+                      <span class="font-bold text-[8px] text-brand-gold/70">{{ comment.user.first_name|default:comment.user.username|slice:":1"|upper }}</span>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <div class="flex items-baseline gap-2 mb-1">
+                        <span class="text-[11px] font-semibold text-white/80">{{ comment.user.first_name|default:comment.user.username }}</span>
+                        <span class="text-[9px] text-white/25">{{ comment.created_at|date:"j F Y" }} Saat : {{ comment.created_at|date:"H.i" }}</span>
+                      </div>
+                      <p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>
+                    </div>
+                  </div>
+                  {% empty %}
+                  <p class="text-[10px] text-white/20 italic py-2">Henüz yorum yok.</p>
+                  {% endfor %}
+                </template>
               </div>
-              {% empty %}
-              <p class="text-[10px] text-white/25 italic text-center py-4">Bu sütunda dosya yok.</p>
-              {% endfor %}
+              {% empty %}{% endfor %}
 
             </div>
           </div>
@@ -349,28 +470,194 @@
   </footer>
 
 
+  <!-- AUDIO DETAIL / COMMENT MODAL -->
+  <div id="detail-modal" class="fixed inset-0 z-[100] flex items-center justify-center hidden" aria-modal="true" role="dialog">
+    <div id="detail-modal-backdrop" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="relative bg-[#111111] border border-white/10 w-full max-w-lg mx-4 flex flex-col" style="max-height:82vh;">
+
+      <!-- Header -->
+      <div class="flex items-center justify-between px-6 py-4 border-b border-white/8 flex-shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-1.5 h-1.5 rounded-full bg-brand-gold/60 flex-shrink-0"></div>
+          <h3 id="detail-modal-title" class="font-display font-bold text-sm tracking-widest uppercase text-white truncate">—</h3>
+        </div>
+        <button id="close-detail-modal" class="flex-shrink-0 ml-4 text-brand-gray/40 hover:text-white transition-colors focus:outline-none">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+
+      <!-- Playback controls -->
+      <div class="px-6 py-4 border-b border-white/8 flex-shrink-0">
+        <div class="flex items-center gap-3">
+          <button id="detail-play-btn" class="flex-shrink-0 w-9 h-9 bg-brand-gold/10 border border-brand-gold/20 rounded flex items-center justify-center hover:bg-brand-gold/20 transition-colors focus:outline-none" title="Oynat">
+            <svg class="w-4 h-4 text-brand-gold/70" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><polygon points="5,3 19,12 5,21"/></svg>
+          </button>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 mb-2">
+              <input type="range" id="detail-progress" min="0" max="100" value="0" step="0.1" class="flex-1">
+              <span id="detail-time" class="font-mono text-[10px] text-brand-gray/50 w-8 text-right flex-shrink-0">0:00</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <svg class="w-3 h-3 flex-shrink-0 text-white/20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M11 5L6 9H2v6h4l5 4V5z M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              <input type="range" id="detail-volume" min="0" max="1" value="0.8" step="0.01" class="flex-1">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Comments + form -->
+      <div class="flex-1 overflow-y-auto px-6 py-4" style="min-height:0">
+        <h4 class="text-[9px] font-bold tracking-[0.3em] uppercase text-brand-gray mb-3">Yorumlar</h4>
+        <div id="detail-comments-body" class="mb-5 divide-y divide-white/5">
+          <!-- populated by JS from card's <template> -->
+        </div>
+        <form id="detail-comment-form" method="post" action="{% url 'accounts:post_comment' %}">
+          {% csrf_token %}
+          <input type="hidden" name="audio_id" id="detail-comment-audio-id">
+          <input type="hidden" name="folder_id" value="{{ selected_folder.id|default:'' }}">
+          <textarea
+            name="text"
+            id="detail-comment-text"
+            rows="3"
+            placeholder="Yorumunuzu yazın..."
+            required
+            class="w-full bg-[#0a0a0a] border border-white/10 text-white text-[11px] px-3 py-2.5 focus:outline-none focus:border-brand-gold/50 transition-colors placeholder-brand-gray/30 resize-none"
+          ></textarea>
+          <div class="flex justify-end mt-2">
+            <button type="submit" class="px-5 py-2 bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-[10px] font-bold tracking-widest uppercase hover:bg-brand-gold/20 transition-colors">
+              Gönder
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- AUDIO UPLOAD MODAL -->
+  <div id="upload-modal" class="fixed inset-0 z-[100] flex items-center justify-center hidden" aria-modal="true" role="dialog">
+    <div id="upload-modal-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative bg-[#111111] border border-white/10 w-full max-w-sm mx-4 p-6">
+
+      <div class="flex items-start justify-between mb-5">
+        <div>
+          <h3 class="font-display font-bold text-sm tracking-widest uppercase text-white">Ses Yükle</h3>
+          {% if selected_folder %}
+          <p class="text-[10px] text-brand-gray/50 mt-1 tracking-wider">{{ selected_folder.name }} klasörüne eklenecek</p>
+          {% else %}
+          <p class="text-[10px] text-red-400/70 mt-1 tracking-wider">Önce bir klasör seçin</p>
+          {% endif %}
+        </div>
+        <button id="close-upload-modal" class="text-brand-gray/40 hover:text-white transition-colors mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+
+      <form method="post" action="{% url 'accounts:upload_audio' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        {% if selected_folder %}
+        <input type="hidden" name="folder_id" value="{{ selected_folder.id }}">
+        {% endif %}
+
+        <div class="mb-4">
+          <label class="block text-[10px] font-bold tracking-widest uppercase text-brand-gray mb-2" for="audio-title-input">Başlık</label>
+          <input
+            id="audio-title-input"
+            type="text"
+            name="title"
+            placeholder="örn. Yağmur Sesi v2"
+            required
+            autocomplete="off"
+            class="w-full bg-[#0a0a0a] border border-white/10 text-white text-sm px-4 py-3 focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/30"
+          />
+        </div>
+
+        <div class="mb-5">
+          <label class="block text-[10px] font-bold tracking-widest uppercase text-brand-gray mb-2" for="audio-file-input">Ses Dosyası</label>
+          <input
+            id="audio-file-input"
+            type="file"
+            name="audio_file"
+            accept=".mp3,.wav,audio/mpeg,audio/wav"
+            required
+            class="w-full text-[11px] text-brand-gray/70 bg-[#0a0a0a] border border-white/10 px-3 py-2.5 cursor-pointer
+                   file:mr-3 file:py-1.5 file:px-3 file:border-0 file:text-[10px] file:font-bold file:tracking-widest file:uppercase
+                   file:bg-white/8 file:text-brand-gray hover:file:bg-white/12 hover:file:text-white file:transition-colors file:cursor-pointer"
+          />
+          <p class="text-[9px] text-brand-gray/40 mt-1.5 tracking-wide">Sadece .mp3 ve .wav — maks. boyut sunucu ayarlarına bağlıdır</p>
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" class="flex-1 bg-purple-700 hover:bg-purple-600 text-white text-[11px] font-bold tracking-widest uppercase py-3 transition-colors duration-200">
+            Yükle
+          </button>
+          <button type="button" id="cancel-upload-modal" class="px-5 border border-white/10 text-brand-gray text-[11px] font-bold tracking-widest uppercase hover:border-white/30 hover:text-white transition-colors duration-200">
+            İptal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOLDER CREATION MODAL -->
+  <div id="folder-modal" class="fixed inset-0 z-[100] flex items-center justify-center hidden" aria-modal="true" role="dialog">
+    <div id="folder-modal-backdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative bg-[#111111] border border-white/10 w-full max-w-sm mx-4 p-6">
+      <div class="flex items-start justify-between mb-5">
+        <div>
+          <h3 class="font-display font-bold text-sm tracking-widest uppercase text-white">Klasör Oluştur</h3>
+          {% if selected_folder %}
+          <p class="text-[10px] text-brand-gray/50 mt-1 tracking-wider">{{ selected_folder.name }} içinde</p>
+          {% else %}
+          <p class="text-[10px] text-brand-gray/50 mt-1 tracking-wider">Kök dizine eklenecek</p>
+          {% endif %}
+        </div>
+        <button id="close-folder-modal" class="text-brand-gray/40 hover:text-white transition-colors mt-0.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+        </button>
+      </div>
+
+      <form method="post" action="{% url 'accounts:create_folder' %}">
+        {% csrf_token %}
+        {% if selected_folder %}
+        <input type="hidden" name="parent_folder_id" value="{{ selected_folder.id }}">
+        {% endif %}
+
+        <div class="mb-5">
+          <label class="block text-[10px] font-bold tracking-widest uppercase text-brand-gray mb-2" for="folder-name-input">Klasör Adı</label>
+          <input
+            id="folder-name-input"
+            type="text"
+            name="name"
+            placeholder="örn. Sahne Müzikleri"
+            required
+            autocomplete="off"
+            class="w-full bg-[#0a0a0a] border border-white/10 text-white text-sm px-4 py-3 focus:outline-none focus:border-brand-gold transition-colors placeholder-brand-gray/30"
+          />
+        </div>
+
+        <div class="flex gap-3">
+          <button type="submit" class="flex-1 bg-brand-gold text-black text-[11px] font-bold tracking-widest uppercase py-3 hover:bg-white transition-colors duration-200">
+            Oluştur
+          </button>
+          <button type="button" id="cancel-folder-modal" class="px-5 border border-white/10 text-brand-gray text-[11px] font-bold tracking-widest uppercase hover:border-white/30 hover:text-white transition-colors duration-200">
+            İptal
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <script>
   (function () {
     'use strict';
 
-    let dragged = null;
-    const zones = document.querySelectorAll('.kanban-scroll');
-
-    // Run once on load to mark any initially-empty columns
-    syncState();
-
-    // Drag events wired to every card
-    document.querySelectorAll('.kanban-card').forEach(card => {
-      card.addEventListener('dragstart', () => {
-        dragged = card;
-        setTimeout(() => { card.style.opacity = '0.3'; }, 0);
-      });
-      card.addEventListener('dragend', () => {
-        if (dragged) dragged.style.opacity = '';
-        dragged = null;
-        zones.forEach(z => { z.style.outline = ''; });
-      });
-    });
+    // Forward-declared refs for detail modal — assigned later in the IIFE
+    // so stopActive() and audio engine can reference them before that section runs.
+    let detailCard     = null;
+    let detailPlayBtn  = null;
+    let detailProgress = null;
+    let detailTime     = null;
 
     // Read Django CSRF cookie for fetch calls
     function getCookie(name) {
@@ -380,69 +667,9 @@
       return match ? decodeURIComponent(match.slice(name.length + 1)) : null;
     }
 
-    // Column drop zones
-    zones.forEach(zone => {
-      zone.addEventListener('dragover', e => {
-        e.preventDefault();
-        e.dataTransfer.dropEffect = 'move';
-        zone.style.outline = '1px solid rgba(212,175,55,0.4)';
-      });
-
-      zone.addEventListener('dragleave', e => {
-        if (!zone.contains(e.relatedTarget)) zone.style.outline = '';
-      });
-
-      zone.addEventListener('drop', e => {
-        e.preventDefault();
-        if (!dragged) return;
-
-        // Insert at the cursor position, not always at the bottom
-        const before = getInsertBefore(zone, e.clientY);
-        if (before) zone.insertBefore(dragged, before);
-        else zone.appendChild(dragged);
-
-        zones.forEach(z => { z.style.outline = ''; });
-
-        // Opacity: 0.75 in Tamamlandı column, full elsewhere
-        const h3 = zone.parentElement.querySelector('h3');
-        const isDone = h3 && h3.textContent.includes('Tamamlandı');
-        dragged.classList.remove('opacity-75');
-        dragged.style.opacity = isDone ? '0.75' : '';
-
-        // Persist the new status to the database
-        const audioId = dragged.dataset.audioId;
-        const newStatus = zone.dataset.status;
-        if (audioId && newStatus) {
-          fetch("{% url 'accounts:update_audio_status' %}", {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRFToken': getCookie('csrftoken'),
-            },
-            body: JSON.stringify({ audio_id: parseInt(audioId, 10), status: newStatus }),
-          }).catch(console.error);
-        }
-
-        dragged = null;
-        syncState();
-      });
-    });
-
-    // Returns the card the dragged item should be inserted BEFORE,
-    // based on which card's midpoint is below the mouse. Returns null to append.
-    function getInsertBefore(zone, mouseY) {
-      const siblings = [...zone.querySelectorAll(':scope > .kanban-card')]
-        .filter(c => c !== dragged);
-      for (const card of siblings) {
-        const { top, height } = card.getBoundingClientRect();
-        if (mouseY < top + height / 2) return card;
-      }
-      return null;
-    }
-
     // Syncs count badges and empty-state class for every zone
     function syncState() {
-      zones.forEach(z => {
+      document.querySelectorAll('.kanban-scroll').forEach(z => {
         const count = z.querySelectorAll(':scope > .kanban-card').length;
         const badge = z.previousElementSibling?.querySelector('span');
         if (badge) badge.textContent = count;
@@ -450,39 +677,316 @@
       });
     }
 
-    // ── Play/Pause toggle ────────────────────────────────────────────────
-    let playingBtn = null;
-    const PLAY_SVG  = '<polygon points="5,3 19,12 5,21"/>';
-    const PAUSE_SVG = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+    syncState();
 
-    function setPlayState(btn, playing) {
-      btn.querySelector('svg').innerHTML = playing ? PAUSE_SVG : PLAY_SVG;
-      btn.title = playing ? 'Durdur' : 'Oynat';
-      btn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    // ── SortableJS — one instance per Kanban column, DISABLED by default ─
+    const sortableInstances = Array.from(document.querySelectorAll('.kanban-scroll')).map(zone =>
+      Sortable.create(zone, {
+        group:           'kanban',
+        animation:       150,
+        disabled:        true,
+        filter:          'input, button, [data-progress], [data-volume]',
+        preventOnFilter: false,
+        ghostClass:      'opacity-30',
+        onStart(evt) {
+          if (evt.item && activeCard === evt.item) stopActive();
+        },
+        onEnd(evt) {
+          const card    = evt.item;
+          const newZone = evt.to;
+          const h3      = newZone.parentElement.querySelector('h3');
+          card.style.opacity = (h3 && h3.textContent.includes('Tamamlandı')) ? '0.75' : '';
+
+          const audioId  = card.dataset.audioId;
+          const newStatus = newZone.dataset.status;
+          if (audioId && newStatus) {
+            fetch("{% url 'accounts:update_audio_status' %}", {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken'),
+              },
+              body: JSON.stringify({ audio_id: parseInt(audioId, 10), status: newStatus }),
+            }).catch(console.error);
+          }
+          syncState();
+        },
+      })
+    );
+
+    // ── Drag-mode toggle ─────────────────────────────────────────────────
+    const dragToggle = document.getElementById('drag-mode-toggle');
+    const boardEl    = document.getElementById('kanban-board');
+
+    dragToggle.addEventListener('change', function () {
+      const on = this.checked;
+      sortableInstances.forEach(inst => inst.option('disabled', !on));
+      boardEl?.classList.toggle('drag-mode-active', on);
+    });
+
+    // ── Audio engine ─────────────────────────────────────────────────────
+    const PLAY_ICON  = '<polygon points="5,3 19,12 5,21"/>';
+    const PAUSE_ICON = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+
+    let activeCard  = null;
+    let activeAudio = null;
+
+    function stopActive() {
+      if (!activeAudio) return;
+      activeAudio.pause();
+      activeAudio.currentTime = 0;
+      if (activeCard) {
+        const b = activeCard.querySelector('[data-play-btn]');
+        const p = activeCard.querySelector('[data-progress]');
+        const t = activeCard.querySelector('[data-time]');
+        if (b) { b.querySelector('svg').innerHTML = PLAY_ICON; b.title = 'Oynat'; }
+        if (p) p.value = 0;
+        if (t) t.textContent = '0:00';
+        // Sync detail modal if it was showing this card
+        if (detailCard === activeCard) {
+          if (detailPlayBtn) detailPlayBtn.querySelector('svg').innerHTML = PLAY_ICON;
+          if (detailProgress) detailProgress.value = 0;
+          if (detailTime) detailTime.textContent = '0:00';
+        }
+      }
+      activeCard  = null;
+      activeAudio = null;
     }
 
     document.addEventListener('click', function(e) {
-      // Play/Pause
-      const playBtn = e.target.closest('[data-play-btn]');
-      if (playBtn) {
-        if (playingBtn && playingBtn !== playBtn) setPlayState(playingBtn, false);
-        const isNowPlaying = playingBtn !== playBtn;
-        playingBtn = isNowPlaying ? playBtn : null;
-        setPlayState(playBtn, isNowPlaying);
+      // ── Play / Pause ────────────────────────────────────────────────
+      const btn = e.target.closest('[data-play-btn]');
+      if (btn) {
+        const card = btn.closest('.kanban-card');
+        const url  = card?.dataset.audioUrl;
+        if (!card || !url) return;
+
+        if (activeCard === card) {
+          // Toggle pause / resume on the active card
+          if (activeAudio.paused) {
+            activeAudio.play();
+            btn.querySelector('svg').innerHTML = PAUSE_ICON;
+            btn.title = 'Durdur';
+          } else {
+            activeAudio.pause();
+            btn.querySelector('svg').innerHTML = PLAY_ICON;
+            btn.title = 'Oynat';
+          }
+          return;
+        }
+
+        // Different card — stop whatever was playing and start this one
+        stopActive();
+
+        const audio   = new Audio(url);
+        const progBar = card.querySelector('[data-progress]');
+        const timeEl  = card.querySelector('[data-time]');
+        const volBar  = card.querySelector('[data-volume]');
+
+        if (volBar) audio.volume = parseFloat(volBar.value);
+
+        audio.addEventListener('timeupdate', () => {
+          if (!audio.duration) return;
+          const pct = (audio.currentTime / audio.duration) * 100;
+          const s   = Math.floor(audio.currentTime);
+          const ts  = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+          if (progBar) progBar.value = pct;
+          if (timeEl) timeEl.textContent = ts;
+          // Keep detail modal in sync
+          if (detailCard === card) {
+            if (detailProgress) detailProgress.value = pct;
+            if (detailTime) detailTime.textContent = ts;
+          }
+        });
+
+        audio.addEventListener('ended', () => {
+          btn.querySelector('svg').innerHTML = PLAY_ICON;
+          btn.title = 'Oynat';
+          if (progBar) progBar.value = 0;
+          if (timeEl) timeEl.textContent = '0:00';
+          if (detailCard === card) {
+            if (detailPlayBtn) detailPlayBtn.querySelector('svg').innerHTML = PLAY_ICON;
+            if (detailProgress) detailProgress.value = 0;
+            if (detailTime) detailTime.textContent = '0:00';
+          }
+          activeCard  = null;
+          activeAudio = null;
+        });
+
+        btn.querySelector('svg').innerHTML = PAUSE_ICON;
+        btn.title = 'Durdur';
+        audio.play().catch(() => {});
+
+        activeCard  = card;
+        activeAudio = audio;
+
+        // Sync detail modal icon if it's showing this card
+        if (detailCard === card && detailPlayBtn) {
+          detailPlayBtn.querySelector('svg').innerHTML = PAUSE_ICON;
+        }
+        return;
       }
 
-      // Comment Toggle
-      const toggle = e.target.closest('[data-comment-toggle]');
-      if (toggle) {
-        const body = toggle.parentElement.querySelector('[data-comment-body]');
-        if (!body) return;
-        const expanded = toggle.getAttribute('aria-expanded') === 'true';
-        const chevron  = toggle.querySelector('.comments-chevron');
-        toggle.setAttribute('aria-expanded', expanded ? 'false' : 'true');
-        body.hidden = expanded;
-        if (chevron) chevron.style.transform = expanded ? 'rotate(-90deg)' : '';
+      // ── Card body click → open detail modal ─────────────────────────
+      const card = e.target.closest('.kanban-card');
+      if (card && !e.target.closest('input, button')) {
+        openDetailModal(card);
       }
     });
+
+    // ── Seek (progress bar drag) ─────────────────────────────────────────
+    document.addEventListener('input', function(e) {
+      if (!e.target.matches('[data-progress]')) return;
+      const card = e.target.closest('.kanban-card');
+      if (activeCard !== card || !activeAudio?.duration) return;
+      activeAudio.currentTime = (parseFloat(e.target.value) / 100) * activeAudio.duration;
+    });
+
+    // ── Volume slider ────────────────────────────────────────────────────
+    document.addEventListener('input', function(e) {
+      if (!e.target.matches('[data-volume]')) return;
+      const card = e.target.closest('.kanban-card');
+      if (activeCard === card && activeAudio) {
+        activeAudio.volume = parseFloat(e.target.value);
+      }
+    });
+
+    // ── Audio Detail / Comment Modal ─────────────────────────────────────
+    const detailModal         = document.getElementById('detail-modal');
+    const detailModalBackdrop = document.getElementById('detail-modal-backdrop');
+    const detailTitle         = document.getElementById('detail-modal-title');
+    const detailCommentsBody  = document.getElementById('detail-comments-body');
+    const detailAudioIdInput  = document.getElementById('detail-comment-audio-id');
+    const detailCommentText   = document.getElementById('detail-comment-text');
+    const closeDetailBtn      = document.getElementById('close-detail-modal');
+    // Assign the forward-declared refs
+    detailPlayBtn  = document.getElementById('detail-play-btn');
+    detailProgress = document.getElementById('detail-progress');
+    detailTime     = document.getElementById('detail-time');
+    const detailVolume = document.getElementById('detail-volume');
+
+    function openDetailModal(card) {
+      detailCard = card;
+      detailTitle.textContent = card.dataset.audioTitle || '—';
+      detailAudioIdInput.value = card.dataset.audioId;
+
+      // Mirror current playback state into the modal controls
+      const cardProgress = card.querySelector('[data-progress]');
+      const cardTime     = card.querySelector('[data-time]');
+      const cardVolume   = card.querySelector('[data-volume]');
+      detailProgress.value  = cardProgress ? cardProgress.value : 0;
+      detailTime.textContent = cardTime ? cardTime.textContent : '0:00';
+      detailVolume.value    = cardVolume ? cardVolume.value : 0.8;
+
+      // Show correct play/pause icon
+      const isPlaying = activeCard === card && activeAudio && !activeAudio.paused;
+      detailPlayBtn.querySelector('svg').innerHTML = isPlaying ? PAUSE_ICON : PLAY_ICON;
+
+      // Clone pre-rendered comments from the card's hidden <template>
+      const tpl = card.querySelector('.card-comments-tpl');
+      detailCommentsBody.innerHTML = '';
+      if (tpl) detailCommentsBody.appendChild(tpl.content.cloneNode(true));
+
+      detailModal.classList.remove('hidden');
+      if (detailCommentText) setTimeout(() => detailCommentText.focus(), 60);
+    }
+
+    function closeDetailModal() {
+      detailModal.classList.add('hidden');
+      detailCard = null;
+    }
+
+    // Detail modal play button — delegates to card's play button so all
+    // audio engine logic stays in one place.
+    detailPlayBtn.addEventListener('click', function () {
+      detailCard?.querySelector('[data-play-btn]')?.click();
+    });
+
+    // Seek via detail progress bar
+    detailProgress.addEventListener('input', function () {
+      if (activeCard === detailCard && activeAudio?.duration) {
+        activeAudio.currentTime = (parseFloat(this.value) / 100) * activeAudio.duration;
+        const cp = detailCard?.querySelector('[data-progress]');
+        if (cp) cp.value = this.value;
+      }
+    });
+
+    // Volume via detail volume bar
+    detailVolume.addEventListener('input', function () {
+      if (activeCard === detailCard && activeAudio) {
+        activeAudio.volume = parseFloat(this.value);
+        const cv = detailCard?.querySelector('[data-volume]');
+        if (cv) cv.value = this.value;
+      }
+    });
+
+    closeDetailBtn.addEventListener('click', closeDetailModal);
+    detailModalBackdrop.addEventListener('click', closeDetailModal);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) {
+        closeDetailModal();
+      }
+    });
+
+    // ── Audio upload modal ───────────────────────────────────────────────
+    const uploadModal      = document.getElementById('upload-modal');
+    const uploadTitleInput = document.getElementById('audio-title-input');
+    const openUploadBtn    = document.getElementById('open-upload-modal');
+    const closeUploadBtn   = document.getElementById('close-upload-modal');
+    const cancelUploadBtn  = document.getElementById('cancel-upload-modal');
+    const uploadBackdrop   = document.getElementById('upload-modal-backdrop');
+
+    function openUploadModal() {
+      uploadModal.classList.remove('hidden');
+      setTimeout(() => uploadTitleInput.focus(), 50);
+    }
+
+    function closeUploadModal() {
+      uploadModal.classList.add('hidden');
+    }
+
+    openUploadBtn.addEventListener('click', openUploadModal);
+    closeUploadBtn.addEventListener('click', closeUploadModal);
+    cancelUploadBtn.addEventListener('click', closeUploadModal);
+    uploadBackdrop.addEventListener('click', closeUploadModal);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !uploadModal.classList.contains('hidden')) {
+        closeUploadModal();
+      }
+    });
+
+    // ── Folder creation modal ────────────────────────────────────────────
+    const folderModal    = document.getElementById('folder-modal');
+    const folderInput    = document.getElementById('folder-name-input');
+    const openModalBtn   = document.getElementById('open-folder-modal');
+    const closeModalBtn  = document.getElementById('close-folder-modal');
+    const cancelModalBtn = document.getElementById('cancel-folder-modal');
+    const backdrop       = document.getElementById('folder-modal-backdrop');
+
+    function openFolderModal() {
+      folderModal.classList.remove('hidden');
+      folderInput.value = '';
+      // Delay focus so the hidden→flex transition doesn't swallow it
+      setTimeout(() => folderInput.focus(), 50);
+    }
+
+    function closeFolderModal() {
+      folderModal.classList.add('hidden');
+    }
+
+    openModalBtn.addEventListener('click', openFolderModal);
+    closeModalBtn.addEventListener('click', closeFolderModal);
+    cancelModalBtn.addEventListener('click', closeFolderModal);
+    backdrop.addEventListener('click', closeFolderModal);
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !folderModal.classList.contains('hidden')) {
+        closeFolderModal();
+      }
+    });
+
   })();
   </script>
 </body>

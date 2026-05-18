@@ -1,3 +1,5 @@
+from functools import cached_property
+
 from django.db import models
 from django.contrib.auth.models import User
 from django.core.validators import FileExtensionValidator
@@ -14,6 +16,13 @@ class Folder(models.Model):
         related_name='subfolders',
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @cached_property
+    def total_file_count(self):
+        count = len(self.files.all())
+        for sub in self.subfolders.all():
+            count += sub.total_file_count
+        return count
 
     def __str__(self):
         return self.name
