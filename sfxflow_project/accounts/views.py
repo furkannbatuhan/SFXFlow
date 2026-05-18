@@ -163,24 +163,44 @@ def upload_audio_view(request):
     return redirect(redirect_url)
 
 
+_TR_MONTHS = {
+    1:'Ocak', 2:'Şubat', 3:'Mart', 4:'Nisan', 5:'Mayıs', 6:'Haziran',
+    7:'Temmuz', 8:'Ağustos', 9:'Eylül', 10:'Ekim', 11:'Kasım', 12:'Aralık',
+}
+
+
 @login_required
 @require_POST
 def post_comment_view(request):
-    audio_id  = request.POST.get('audio_id', '').strip()
-    text      = request.POST.get('text', '').strip()
-    folder_id = request.POST.get('folder_id', '').strip()
+    audio_id   = request.POST.get('audio_id', '').strip()
+    text       = request.POST.get('text', '').strip()
+    voice_note = request.FILES.get('voice_note')
 
-    if audio_id and text:
-        try:
-            audio = AudioFile.objects.get(pk=int(audio_id))
-            Comment.objects.create(audio_file=audio, user=request.user, text=text)
-        except (AudioFile.DoesNotExist, ValueError):
-            pass
+    if not audio_id or (not text and not voice_note):
+        return JsonResponse({'ok': False, 'error': 'İçerik gerekli'}, status=400)
 
-    redirect_url = reverse('dashboard')
-    if folder_id:
-        redirect_url += f'?folder={folder_id}'
-    return redirect(redirect_url)
+    try:
+        audio = AudioFile.objects.get(pk=int(audio_id))
+        comment = Comment.objects.create(
+            audio_file=audio,
+            user=request.user,
+            text=text,
+            voice_note=voice_note,
+        )
+    except (AudioFile.DoesNotExist, ValueError):
+        return JsonResponse({'ok': False, 'error': 'Geçersiz ses dosyası'}, status=400)
+    except Exception as exc:
+        return JsonResponse({'ok': False, 'error': str(exc)}, status=500)
+
+    dt = comment.created_at
+    return JsonResponse({
+        'ok': True,
+        'author':     request.user.first_name or request.user.username,
+        'initial':    (request.user.first_name or request.user.username)[0].upper(),
+        'created_at': f"{dt.day} {_TR_MONTHS[dt.month]} {dt.year} Saat : {dt.strftime('%H.%M')}",
+        'text':       text,
+        'voice_url':  comment.voice_note.url if comment.voice_note else None,
+    })
 
 
 def register_view(request):

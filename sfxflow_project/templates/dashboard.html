@@ -80,6 +80,17 @@
       background: #8b5cf6; box-shadow: 0 0 0 5px rgba(139,92,246,0.28);
     }
     input[type="range"]::-webkit-slider-runnable-track { height: 3px; }
+    audio.voice-note-player { accent-color: #D4AF37; outline: none; display: block; }
+    .voice-note-recording {
+      border-color: rgba(239,68,68,0.6) !important;
+      color: rgba(239,68,68,0.9) !important;
+      animation: vn-pulse 1s ease-in-out infinite;
+    }
+    @keyframes vn-pulse { 0%,100%{opacity:1} 50%{opacity:.5} }
+    .voice-note-ready {
+      border-color: rgba(212,175,55,0.6) !important;
+      color: rgba(212,175,55,0.9) !important;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-brand-gold selection:text-black">
@@ -269,7 +280,7 @@
                   </button>
                 </div>
                 <div class="mt-2.5">
-                  <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer">Yorumlar ({{ audio.comments.all|length }})</span>
+                  <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer" data-comment-count>Yorumlar ({{ audio.comments.all|length }})</span>
                 </div>
                 <!-- Hidden comment data — cloned into detail modal by JS -->
                 <template class="card-comments-tpl">
@@ -283,7 +294,12 @@
                         <span class="text-[11px] font-semibold text-white/80">{{ comment.user.first_name|default:comment.user.username }}</span>
                         <span class="text-[9px] text-white/25">{{ comment.created_at|date:"j F Y" }} Saat : {{ comment.created_at|date:"H.i" }}</span>
                       </div>
-                      <p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>
+                      {% if comment.text %}<p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>{% endif %}
+                      {% if comment.voice_note %}
+                      <div class="mt-2 px-2 py-1.5 bg-[#1a1a1a] border border-[#2d2d2d] rounded-sm">
+                        <audio controls src="{{ comment.voice_note.url }}" class="voice-note-player w-full" style="height:28px;color-scheme:dark;"></audio>
+                      </div>
+                      {% endif %}
                     </div>
                   </div>
                   {% empty %}
@@ -343,7 +359,7 @@
                   </button>
                 </div>
                 <div class="mt-2.5">
-                  <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer">Yorumlar ({{ audio.comments.all|length }})</span>
+                  <span class="font-mono text-[9px] text-brand-gray/40 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer" data-comment-count>Yorumlar ({{ audio.comments.all|length }})</span>
                 </div>
                 <template class="card-comments-tpl">
                   {% for comment in audio.comments.all %}
@@ -356,7 +372,12 @@
                         <span class="text-[11px] font-semibold text-white/80">{{ comment.user.first_name|default:comment.user.username }}</span>
                         <span class="text-[9px] text-white/25">{{ comment.created_at|date:"j F Y" }} Saat : {{ comment.created_at|date:"H.i" }}</span>
                       </div>
-                      <p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>
+                      {% if comment.text %}<p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>{% endif %}
+                      {% if comment.voice_note %}
+                      <div class="mt-2 px-2 py-1.5 bg-[#1a1a1a] border border-[#2d2d2d] rounded-sm">
+                        <audio controls src="{{ comment.voice_note.url }}" class="voice-note-player w-full" style="height:28px;color-scheme:dark;"></audio>
+                      </div>
+                      {% endif %}
                     </div>
                   </div>
                   {% empty %}
@@ -409,7 +430,7 @@
                   <input type="range" data-volume min="0" max="1" value="0.8" step="0.01" draggable="false" class="flex-1">
                 </div>
                 <div class="mt-2.5">
-                  <span class="font-mono text-[9px] text-brand-gray/30 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer">Yorumlar ({{ audio.comments.all|length }})</span>
+                  <span class="font-mono text-[9px] text-brand-gray/30 uppercase tracking-[0.2em] hover:text-brand-gold transition-colors duration-200 cursor-pointer" data-comment-count>Yorumlar ({{ audio.comments.all|length }})</span>
                 </div>
                 <template class="card-comments-tpl">
                   {% for comment in audio.comments.all %}
@@ -422,7 +443,12 @@
                         <span class="text-[11px] font-semibold text-white/80">{{ comment.user.first_name|default:comment.user.username }}</span>
                         <span class="text-[9px] text-white/25">{{ comment.created_at|date:"j F Y" }} Saat : {{ comment.created_at|date:"H.i" }}</span>
                       </div>
-                      <p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>
+                      {% if comment.text %}<p class="text-[11px] text-white/55 leading-relaxed">{{ comment.text }}</p>{% endif %}
+                      {% if comment.voice_note %}
+                      <div class="mt-2 px-2 py-1.5 bg-[#1a1a1a] border border-[#2d2d2d] rounded-sm">
+                        <audio controls src="{{ comment.voice_note.url }}" class="voice-note-player w-full" style="height:28px;color-scheme:dark;"></audio>
+                      </div>
+                      {% endif %}
                     </div>
                   </div>
                   {% empty %}
@@ -511,20 +537,21 @@
         <div id="detail-comments-body" class="mb-5 divide-y divide-white/5">
           <!-- populated by JS from card's <template> -->
         </div>
-        <form id="detail-comment-form" method="post" action="{% url 'accounts:post_comment' %}">
-          {% csrf_token %}
+        <form id="detail-comment-form">
           <input type="hidden" name="audio_id" id="detail-comment-audio-id">
-          <input type="hidden" name="folder_id" value="{{ selected_folder.id|default:'' }}">
           <textarea
             name="text"
             id="detail-comment-text"
             rows="3"
-            placeholder="Yorumunuzu yazın..."
-            required
+            placeholder="Yorumunuzu yazın... (opsiyonel)"
             class="w-full bg-[#0a0a0a] border border-white/10 text-white text-[11px] px-3 py-2.5 focus:outline-none focus:border-brand-gold/50 transition-colors placeholder-brand-gray/30 resize-none"
           ></textarea>
-          <div class="flex justify-end mt-2">
-            <button type="submit" class="px-5 py-2 bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-[10px] font-bold tracking-widest uppercase hover:bg-brand-gold/20 transition-colors">
+          <div class="flex items-center justify-between mt-2">
+            <button id="detail-voice-btn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 text-[9px] font-mono tracking-widest uppercase border border-white/12 text-white/35 hover:border-brand-gold/40 hover:text-brand-gold/60 transition-all duration-200 focus:outline-none">
+              <svg class="w-2.5 h-2.5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/><path d="M19 10v2a7 7 0 01-14 0v-2M12 19v4M8 23h8" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>
+              <span class="voice-btn-label">SESLİ YORUM YAP</span>
+            </button>
+            <button type="submit" class="px-5 py-2 bg-brand-gold/10 border border-brand-gold/30 text-brand-gold text-[10px] font-bold tracking-widest uppercase hover:bg-brand-gold/20 transition-colors focus:outline-none">
               Gönder
             </button>
           </div>
@@ -658,6 +685,16 @@
     let detailPlayBtn  = null;
     let detailProgress = null;
     let detailTime     = null;
+
+    // Voice recording state
+    let voiceBlob     = null;
+    let mediaRecorder = null;
+
+    // Web Audio API mixer — kept alive across recordings because
+    // createMediaElementSource() must only be called once per element.
+    let audioCtx     = null;
+    let trackSrcNode = null;   // MediaElementSourceNode
+    let trackSrcElem = null;   // which audio element is captured
 
     // Read Django CSRF cookie for fetch calls
     function getCookie(name) {
@@ -926,6 +963,207 @@
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && !detailModal.classList.contains('hidden')) {
         closeDetailModal();
+      }
+    });
+
+    // ── Voice note recording — Web Audio API mixer ──────────────────────
+    const voiceBtn = document.getElementById('detail-voice-btn');
+    if (voiceBtn) {
+      voiceBtn.addEventListener('click', async function () {
+        const label = voiceBtn.querySelector('.voice-btn-label');
+
+        if (!mediaRecorder || mediaRecorder.state === 'inactive') {
+          try {
+            // 1. Single AudioContext for the whole page lifetime
+            if (!audioCtx) {
+              audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') await audioCtx.resume();
+
+            // 2. Recording destination — all sources wire into this
+            const recDest = audioCtx.createMediaStreamDestination();
+
+            // 3. Microphone → recording destination
+            const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioCtx.createMediaStreamSource(micStream).connect(recDest);
+
+            // 4. Background track → ducked into BOTH recording and speakers
+            if (activeAudio) {
+              // createMediaElementSource can only be called ONCE per element;
+              // each new Audio() object is a fresh element so the guard is safe.
+              if (trackSrcElem !== activeAudio) {
+                trackSrcNode = audioCtx.createMediaElementSource(activeAudio);
+                trackSrcElem = activeAudio;
+              }
+              activeAudio.currentTime = Math.max(0, activeAudio.currentTime - 5);
+
+              const duckGain = audioCtx.createGain();
+              duckGain.gain.value = 0.2;
+              trackSrcNode.connect(duckGain);
+              duckGain.connect(recDest);               // music captured at 20%
+              duckGain.connect(audioCtx.destination);  // user hears music at 20%
+            }
+
+            // 5. MediaRecorder on the merged stream
+            voiceBlob = null;
+            const chunks = [];
+            mediaRecorder = new MediaRecorder(recDest.stream);
+            mediaRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+            mediaRecorder.onstop = () => {
+              voiceBlob = new Blob(chunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+              micStream.getTracks().forEach(t => t.stop());
+              // Restore track to full-volume pass-through after recording
+              if (trackSrcNode) {
+                trackSrcNode.disconnect();
+                trackSrcNode.connect(audioCtx.destination);
+              }
+              voiceBtn.classList.remove('voice-note-recording');
+              voiceBtn.classList.add('voice-note-ready');
+              label.textContent = 'SESLİ NOT EKLENDİ ✓';
+            };
+
+            mediaRecorder.start();
+            voiceBtn.classList.remove('voice-note-ready');
+            voiceBtn.classList.add('voice-note-recording');
+            label.textContent = 'KAYDI BİTİR...';
+
+          } catch (err) {
+            console.error('[VoiceNote] Mixer hatası:', err);
+            label.textContent = 'MİKROFON ERİŞİMİ REDDEDİLDİ';
+          }
+        } else if (mediaRecorder.state === 'recording') {
+          mediaRecorder.stop();
+        }
+      });
+    }
+
+    // ── AJAX comment submit ──────────────────────────────────────────────
+    function escHtml(str) {
+      const d = document.createElement('div');
+      d.textContent = str || '';
+      return d.innerHTML;
+    }
+
+    function buildCommentNode(data) {
+      const wrap = document.createElement('div');
+      wrap.className = 'flex gap-2.5 py-2.5 border-b border-white/5';
+
+      const avatar = document.createElement('div');
+      avatar.className = 'w-6 h-6 rounded-full bg-brand-gold/10 border border-brand-gold/20 flex items-center justify-center flex-shrink-0';
+      avatar.innerHTML = `<span class="font-bold text-[8px] text-brand-gold/70">${escHtml(data.initial)}</span>`;
+
+      const content = document.createElement('div');
+      content.className = 'flex-1 min-w-0';
+      content.innerHTML = `
+        <div class="flex items-baseline gap-2 mb-1">
+          <span class="text-[11px] font-semibold text-white/80">${escHtml(data.author)}</span>
+          <span class="text-[9px] text-white/25">${escHtml(data.created_at)}</span>
+        </div>
+        ${data.text ? `<p class="text-[11px] text-white/55 leading-relaxed">${escHtml(data.text)}</p>` : ''}
+      `;
+      if (data.voice_url) {
+        const playerWrap = document.createElement('div');
+        playerWrap.className = 'mt-2 px-2 py-1.5 bg-[#1a1a1a] border border-[#2d2d2d] rounded-sm';
+        const audio = document.createElement('audio');
+        audio.controls = true;
+        audio.src = data.voice_url;
+        audio.className = 'voice-note-player w-full';
+        audio.style.cssText = 'height:28px;color-scheme:dark;';
+        playerWrap.appendChild(audio);
+        content.appendChild(playerWrap);
+      }
+
+      wrap.appendChild(avatar);
+      wrap.appendChild(content);
+      return wrap;
+    }
+
+    document.getElementById('detail-comment-form').addEventListener('submit', async function (e) {
+      e.preventDefault();
+
+      const submitBtn = this.querySelector('[type="submit"]');
+      const origLabel = submitBtn.textContent;
+
+      let text, audioId;
+      try {
+        text    = detailCommentText.value.trim();
+        audioId = detailAudioIdInput.value;
+      } catch (err) {
+        console.error('[Yorum] Form alanı okunamadı:', err);
+        return;
+      }
+
+      if (!text && !voiceBlob) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = '...';
+
+      const csrfToken = getCookie('csrftoken') || '';
+      const fd = new FormData();
+      fd.append('csrfmiddlewaretoken', csrfToken);
+      fd.append('audio_id', audioId);
+      fd.append('text', text);
+      if (voiceBlob) fd.append('voice_note', voiceBlob, 'voice_note.webm');
+
+      let data;
+      try {
+        const resp = await fetch("{% url 'accounts:post_comment' %}", {
+          method: 'POST',
+          headers: { 'X-CSRFToken': csrfToken },
+          body: fd,
+        });
+        if (!resp.ok) {
+          const body = await resp.text();
+          console.error('[Yorum] HTTP', resp.status, body.slice(0, 300));
+          submitBtn.disabled = false;
+          submitBtn.textContent = origLabel;
+          return;
+        }
+        data = await resp.json();
+      } catch (err) {
+        console.error('[Yorum] Fetch hatası:', err);
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+        return;
+      }
+
+      if (!data.ok) {
+        console.warn('[Yorum] Sunucu reddi:', data);
+        submitBtn.disabled = false;
+        submitBtn.textContent = origLabel;
+        return;
+      }
+
+      // Remove "no comments" placeholder
+      const empty = detailCommentsBody.querySelector('p.italic');
+      if (empty) empty.remove();
+
+      // Append to modal stream
+      const node = buildCommentNode(data);
+      detailCommentsBody.appendChild(node);
+
+      // Sync card template so re-opening shows the new comment
+      if (detailCard) {
+        const tpl = detailCard.querySelector('.card-comments-tpl');
+        if (tpl) {
+          try { tpl.content.appendChild(node.cloneNode(true)); } catch (_) {}
+        }
+        const badge = detailCard.querySelector('[data-comment-count]');
+        if (badge) {
+          const cur = parseInt(badge.textContent.match(/\d+/)?.[0] || '0', 10);
+          badge.textContent = `Yorumlar (${cur + 1})`;
+        }
+      }
+
+      // Reset
+      detailCommentText.value = '';
+      voiceBlob = null;
+      mediaRecorder = null;
+      submitBtn.disabled = false;
+      submitBtn.textContent = origLabel;
+      if (voiceBtn) {
+        voiceBtn.classList.remove('voice-note-recording', 'voice-note-ready');
+        voiceBtn.querySelector('.voice-btn-label').textContent = 'SESLİ YORUM YAP';
       }
     });
 

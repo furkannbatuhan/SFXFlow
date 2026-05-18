@@ -12,7 +12,8 @@ class Comment(models.Model):
         on_delete=models.CASCADE,
         related_name='audio_comments',
     )
-    text = models.TextField()
+    text = models.TextField(blank=True)
+    voice_note = models.FileField(upload_to='voice_notes/', null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
