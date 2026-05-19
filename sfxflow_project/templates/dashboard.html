@@ -984,7 +984,13 @@
             const recDest = audioCtx.createMediaStreamDestination();
 
             // 3. Microphone → recording destination
-            const micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            const micStream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: false
+              }
+            });
             audioCtx.createMediaStreamSource(micStream).connect(recDest);
 
             // 4. Background track → ducked into BOTH recording and speakers
@@ -994,6 +1000,12 @@
               if (trackSrcElem !== activeAudio) {
                 trackSrcNode = audioCtx.createMediaElementSource(activeAudio);
                 trackSrcElem = activeAudio;
+              }
+              // Stamp exact anomaly time BEFORE the 5-second rewind
+              const stampSec = Math.floor(activeAudio.currentTime);
+              const stamp = `${String(Math.floor(stampSec / 60)).padStart(2, '0')}:${String(stampSec % 60).padStart(2, '0')}`;
+              if (detailCommentText && !detailCommentText.value.trim()) {
+                detailCommentText.value = `[${stamp}] - `;
               }
               activeAudio.currentTime = Math.max(0, activeAudio.currentTime - 5);
 
