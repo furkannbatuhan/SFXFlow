@@ -1,8 +1,13 @@
-# Python & Django
+# Python ve Django çöpleri
 __pycache__/
+*.py[cod]
+*$py.class
 *.pyc
-venv/
-db.sqlite3
 
-# Medya Dosyaları
-media/
+# Sanal Ortam
+venv/
+env/
+
+# NOT: db.sqlite3 ve media/ klasörleri, jürinin/hocanın projeyi 
+# hazır sesler ve yorumlarla anında test edebilmesi için 
+# bilerek bu listeye EKLENMEMİŞTİR. Koliye dahil edilecekler.

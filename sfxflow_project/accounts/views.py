@@ -7,23 +7,92 @@ from django.db.models import Count, Prefetch
 from django.http import JsonResponse
 from django.shortcuts import render, redirect
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.contrib.auth.models import User
 from django.contrib.auth import authenticate, login, logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, user_passes_test
 from library.models import Folder, AudioFile
-from feedback.models import Comment
+from feedback.models import Comment, ContactMessage
 
 
 def home_view(request):
     return render(request, 'index.html')
 
 
+_superuser_required = user_passes_test(lambda u: u.is_active and u.is_superuser, login_url='/dashboard/')
+
+
+@_superuser_required
+def custom_admin_dashboard(request):
+    users = User.objects.all().order_by('-date_joined')
+    admin_count   = users.filter(is_superuser=True).count()
+    regular_count = users.count() - admin_count
+    deleted_logs  = (
+        Comment.objects
+        .filter(is_deleted=True)
+        .select_related('user', 'deleted_by', 'audio_file')
+        .order_by('-deleted_at')
+    )
+    contact_messages = ContactMessage.objects.select_related('sender').order_by('-created_at')
+    return render(request, 'admin_dashboard.html', {
+        'users':            users,
+        'admin_count':      admin_count,
+        'regular_count':    regular_count,
+        'deleted_logs':     deleted_logs,
+        'contact_messages': contact_messages,
+    })
+
+
+@_superuser_required
+@require_POST
+def toggle_user_role(request, user_id):
+    try:
+        target_user = User.objects.get(pk=user_id)
+    except User.DoesNotExist:
+        return JsonResponse({'status': 'error', 'message': 'Kullanıcı bulunamadı.'}, status=404)
+    if target_user == request.user:
+        return JsonResponse({'status': 'error', 'message': 'Kendi yetkilerinizi değiştiremezsiniz.'}, status=403)
+    target_user.is_superuser = not target_user.is_superuser
+    target_user.is_staff = target_user.is_superuser
+    target_user.save(update_fields=['is_superuser', 'is_staff'])
+    return JsonResponse({'status': 'success', 'is_superuser': target_user.is_superuser})
+
+
 def contact_view(request):
-    return render(request, 'contact.html')
+    if request.user.is_superuser:
+        return redirect(reverse('admin_panel'))
+    submitted = request.GET.get('sent') == '1'
+    return render(request, 'contact.html', {'submitted': submitted})
 
 
 @login_required
+@require_POST
+def submit_contact_view(request):
+    fullname = request.POST.get('fullname', '').strip()
+    subject  = request.POST.get('subject', '').strip()
+    message  = request.POST.get('message', '').strip()
+
+    if not fullname or not subject or not message:
+        return redirect(reverse('accounts:contact'))
+
+    combined_text = f"Ad Soyad: {fullname}\n\nKonu: {subject}\n\nMesaj: {message}"
+    ContactMessage.objects.create(sender=request.user, combined_text=combined_text)
+    return redirect(reverse('accounts:contact') + '?sent=1')
+
+
+@_superuser_required
+@require_POST
+def delete_contact_message_view(request):
+    msg_id = request.POST.get('message_id', '').strip()
+    try:
+        msg = ContactMessage.objects.get(pk=int(msg_id))
+    except (ContactMessage.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({'status': 'error', 'message': 'Mesaj bulunamadı.'}, status=404)
+    msg.delete()
+    return JsonResponse({'status': 'success'})
+
+
 def dashboard_view(request):
     # --- Folder tree (2 queries, handles any depth) ---
     all_folders = list(Folder.objects.order_by('name'))
@@ -75,7 +144,7 @@ def dashboard_view(request):
     audio_qs = AudioFile.objects.select_related('folder').prefetch_related(
         Prefetch(
             'comments',
-            queryset=Comment.objects.select_related('user').order_by('created_at'),
+            queryset=Comment.objects.select_related('user').filter(is_deleted=False).order_by('created_at'),
         )
     )
 
@@ -186,6 +255,7 @@ def post_comment_view(request):
             user=request.user,
             text=text,
             voice_note=voice_note,
+            comment_type=Comment.TYPE_VOICE if voice_note else Comment.TYPE_TEXT,
         )
     except (AudioFile.DoesNotExist, ValueError):
         return JsonResponse({'ok': False, 'error': 'Geçersiz ses dosyası'}, status=400)
@@ -194,13 +264,46 @@ def post_comment_view(request):
 
     dt = comment.created_at
     return JsonResponse({
-        'ok': True,
+        'ok':         True,
+        'comment_id': comment.pk,
         'author':     request.user.first_name or request.user.username,
         'initial':    (request.user.first_name or request.user.username)[0].upper(),
         'created_at': f"{dt.day} {_TR_MONTHS[dt.month]} {dt.year} Saat : {dt.strftime('%H.%M')}",
         'text':       text,
         'voice_url':  comment.voice_note.url if comment.voice_note else None,
     })
+
+
+@login_required
+@require_POST
+def delete_comment_view(request):
+    comment_id = request.POST.get('comment_id', '').strip()
+    try:
+        comment = Comment.objects.get(pk=int(comment_id), is_deleted=False)
+    except (Comment.DoesNotExist, ValueError, TypeError):
+        return JsonResponse({'status': 'error', 'message': 'Yorum bulunamadı veya yetkiniz yok.'}, status=403)
+    if comment.user != request.user and not request.user.is_superuser:
+        return JsonResponse({'status': 'error', 'message': 'Bu yorumu silme yetkiniz yok.'}, status=403)
+    comment.is_deleted = True
+    comment.deleted_by = request.user
+    comment.deleted_at = timezone.now()
+    comment.save(update_fields=['is_deleted', 'deleted_by', 'deleted_at'])
+    return JsonResponse({'status': 'success'})
+
+
+@_superuser_required
+@require_POST
+def empty_trash(request):
+    comments = list(Comment.objects.filter(is_deleted=True))
+    count = len(comments)
+    for comment in comments:
+        if comment.voice_note:
+            try:
+                comment.voice_note.delete(save=False)
+            except Exception:
+                pass
+    Comment.objects.filter(is_deleted=True).delete()
+    return JsonResponse({'status': 'success', 'count': count})
 
 
 def register_view(request):

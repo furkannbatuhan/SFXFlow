@@ -24,5 +24,8 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('', accounts_views.home_view, name='home'),
     path('dashboard/', accounts_views.dashboard_view, name='dashboard'),
+    path('admin-panel/', accounts_views.custom_admin_dashboard, name='admin_panel'),
+    path('api/toggle-role/<int:user_id>/', accounts_views.toggle_user_role, name='toggle_user_role'),
+    path('api/empty-trash/', accounts_views.empty_trash, name='empty_trash'),
     path('accounts/', include('accounts.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
