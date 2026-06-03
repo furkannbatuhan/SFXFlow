@@ -141,7 +141,12 @@ def dashboard_view(request):
             pass
 
     # --- Kanban QuerySets — prefetch comments to avoid N+1 ---
-    audio_qs = AudioFile.objects.select_related('folder').prefetch_related(
+    audio_qs = AudioFile.objects.select_related(
+        'folder',
+        'folder__parent',
+        'folder__parent__parent',
+        'folder__parent__parent__parent',
+    ).prefetch_related(
         Prefetch(
             'comments',
             queryset=Comment.objects.select_related('user').filter(is_deleted=False).order_by('created_at'),
@@ -149,7 +154,12 @@ def dashboard_view(request):
     )
 
     if selected_folder is not None:
-        audio_qs = audio_qs.filter(folder_id=selected_folder.id)
+        def get_descendant_ids(folder_id):
+            ids = [folder_id]
+            for child in children_map[folder_id]:
+                ids.extend(get_descendant_ids(child.id))
+            return ids
+        audio_qs = audio_qs.filter(folder_id__in=get_descendant_ids(selected_folder.id))
 
     incelenecek = audio_qs.filter(status='incelenecek')
     revize = audio_qs.filter(status='revize')

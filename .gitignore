@@ -1,13 +1,111 @@
-# Python ve Django çöpleri
+# NOTE: db.sqlite3 and media/ directories are intentionally omitted from .gitignore
+# so that evaluators can immediately test the project with pre-loaded audio files
+# and feedback data.
+
+# ── Python ────────────────────────────────────────────────────────────────────
 __pycache__/
 *.py[cod]
 *$py.class
 *.pyc
+*.pyo
+*.pyd
+*.pyz
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+wheels/
+pip-wheel-metadata/
+share/python-wheels/
+.eggs/
+MANIFEST
 
-# Sanal Ortam
+# ── Django ────────────────────────────────────────────────────────────────────
+*.log
+local_settings.py
+staticfiles/
+static_root/
+.env
+.env.*
+!.env.example
+
+# ── Virtual Environments ──────────────────────────────────────────────────────
 venv/
 env/
+ENV/
+.venv/
+.env/
+venv.bak/
 
-# NOT: db.sqlite3 ve media/ klasörleri, jürinin/hocanın projeyi 
-# hazır sesler ve yorumlarla anında test edebilmesi için 
-# bilerek bu listeye EKLENMEMİŞTİR. Koliye dahil edilecekler.
+# ── Testing & Coverage ────────────────────────────────────────────────────────
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# ── Type Checking & Linting ───────────────────────────────────────────────────
+.mypy_cache/
+.dmypy.json
+dmypy.json
+.pytype/
+.ruff_cache/
+
+# ── IDEs & Editors ────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.pydevproject
+*.sublime-project
+*.sublime-workspace
+nbproject/
+
+# ── macOS ─────────────────────────────────────────────────────────────────────
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+.AppleDouble
+.LSOverride
+
+# ── Windows ───────────────────────────────────────────────────────────────────
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+*.lnk
+
+# ── Linux ─────────────────────────────────────────────────────────────────────
+*~
+.fuse_hidden*
+.directory
+.Trash-*
+.nfs*
+
+# ── Packaging & Distribution ──────────────────────────────────────────────────
+*.rar
+*.zip
+*.tar.gz
+*.tar.bz2
+
+# ── Jupyter Notebooks ─────────────────────────────────────────────────────────
+.ipynb_checkpoints
+*.ipynb
+
+# ── Misc ──────────────────────────────────────────────────────────────────────
+pip-log.txt
+pip-delete-this-directory.txt

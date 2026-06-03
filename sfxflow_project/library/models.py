@@ -1,3 +1,4 @@
+import os
 from functools import cached_property
 
 from django.db import models
@@ -16,6 +17,12 @@ class Folder(models.Model):
         related_name='subfolders',
     )
     created_at = models.DateTimeField(auto_now_add=True)
+
+    @cached_property
+    def full_path(self):
+        if self.parent_id is None:
+            return self.name
+        return f"{self.parent.full_path} / {self.name}"
 
     @cached_property
     def total_file_count(self):
@@ -40,10 +47,16 @@ class AudioFile(models.Model):
         upload_to='sfx_library/',
         validators=[FileExtensionValidator(allowed_extensions=['wav', 'mp3'])],
     )
+    tags = models.CharField(max_length=255, blank=True, default='')
     folder = models.ForeignKey(Folder, on_delete=models.CASCADE, related_name='files')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='incelenecek')
     duration = models.FloatField(null=True, blank=True)
     uploaded_at = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def file_extension(self):
+        _, ext = os.path.splitext(self.file.name)
+        return ext.lstrip('.').lower()
 
     @property
     def duration_display(self):

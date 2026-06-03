@@ -41,6 +41,19 @@ body {
     background-image: linear-gradient(rgba(17, 17, 17, 0.9), rgba(17, 17, 17, 0.9)), url(https://lh3.googleusercontent.com/aida-public/AB6AXuAVBbtRFzk62PMDRtYIZ80Fd1AzMLGxtHbIwz1p7nNs88zt7F8fW-z9FuPBeY9XqlPlxHb2hJ_U0g33hJL3elCh-Kv11yyEMn7mNi9r0fL2OVVOUb25uEvzpWPTIQ_ntzl4A3q9VJWvAFOoy8Z4aM4nVULaKOIY2to0agavYeAvHGOUAlS3wlh0SSSNAT_oAOIY6cVdlZEenpKXeJnEK5FaR3OrqFY1mo_uukL6KVupDQvwaSBzm9_aTTVncAKk0ACqOoL0qf3RzjBt);
     background-size: cover;
     background-position: center
+    }
+@keyframes stardust-rise {
+    0%   { transform: translateY(0);      opacity: 0; }
+    15%  { opacity: 1; }
+    85%  { opacity: 1; }
+    100% { transform: translateY(-160px); opacity: 0; }
+    }
+.stardust-particle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: stardust-rise linear infinite;
+    will-change: transform, opacity;
     }</style>
 </head>
 <body class="antialiased selection:bg-brand-gold selection:text-black">
@@ -82,8 +95,9 @@ body {
 </div>
 </header>
 <!-- END: MainHeader -->
+<main class="hero-bg">
 <!-- BEGIN: Hero Section -->
-<section class="hero-bg min-h-screen flex items-center justify-center pt-24 relative overflow-hidden">
+<section class="min-h-screen flex items-center justify-center pt-24 relative overflow-hidden">
 <div class="absolute inset-0 bg-gradient-to-b from-transparent to-brand-darker"></div>
 <div class="container mx-auto px-6 relative z-10 text-center">
 <!-- Audio Wave Graphic -->
@@ -112,8 +126,8 @@ body {
 </section>
 <!-- END: Hero Section -->
 <!-- BEGIN: Features Section -->
-<section class="py-32 bg-brand-dark">
-<div class="container mx-auto px-6">
+<section id="features-section" class="py-32 bg-transparent relative overflow-hidden">
+<div class="container mx-auto px-6 relative z-10">
 <div class="text-center mb-20">
 <h3 class="text-4xl font-display font-bold text-white tracking-widest uppercase mb-4">Özelliklerimiz</h3>
 <div class="w-24 h-1 bg-brand-gold mx-auto"></div>
@@ -154,7 +168,7 @@ body {
 </section>
 <!-- END: Features Section -->
 <!-- BEGIN: CTA Section -->
-<section class="cta-bg py-32 relative">
+<section class="py-32 relative">
 <div class="absolute inset-0 bg-brand-dark/90"></div>
 <div class="container mx-auto px-6 relative z-10 flex justify-center">
 <div class="max-w-4xl w-full flex flex-col md:flex-row bg-brand-darker border border-white/5 relative">
@@ -178,6 +192,7 @@ body {
 </div>
 </section>
 <!-- END: CTA Section -->
+</main>
 <!-- BEGIN: Footer -->
 <footer class="bg-black pt-20 pb-10 border-t border-white/10">
 <div class="container mx-auto px-6 text-center">
@@ -210,4 +225,35 @@ body {
 </div>
 </footer>
 <!-- END: Footer -->
+<script>
+(function () {
+  var section = document.getElementById('features-section');
+  if (!section) return;
+
+  var COUNT = 28;
+
+  for (var i = 0; i < COUNT; i++) {
+    var p = document.createElement('span');
+    p.className = 'stardust-particle';
+
+    var size  = (Math.random() * 2 + 1).toFixed(1);          // 1 – 3 px
+    var alpha = (Math.random() * 0.35 + 0.25).toFixed(2);    // 0.25 – 0.60
+
+    p.style.width    = size + 'px';
+    p.style.height   = size + 'px';
+    p.style.left     = (Math.random() * 100).toFixed(2) + '%';
+    p.style.top      = (Math.random() * 100).toFixed(2) + '%';
+    p.style.background       = 'rgba(212,175,55,' + alpha + ')';
+    p.style.animationDuration = (Math.random() * 9 + 7).toFixed(1) + 's';   // 7 – 16 s
+    p.style.animationDelay    = '-' + (Math.random() * 14).toFixed(1) + 's'; // stagger
+
+    // subtle glow on larger particles
+    if (parseFloat(size) > 2) {
+      p.style.boxShadow = '0 0 ' + Math.round(parseFloat(size) * 2) + 'px rgba(212,175,55,' + alpha + ')';
+    }
+
+    section.appendChild(p);
+  }
+}());
+</script>
 </body></html>
